@@ -322,13 +322,14 @@ function mpullSetupHTML(){if(isFol())return'';
   return `<div class="card" style="display:grid;gap:8px;margin-top:4px"><b>🔄 سحب الجدول من منصة مدرستي</b>
    <p class="small muted" style="margin:0">يفتح مدرستي (سجّل الدخول واختر المدرسة)، ثم اضغط «فحص عينة» للتأكد من الأسماء، ثم «سحب جدول كل الفصول». يُقرأ الجدول فقط ولا يُغيَّر شيء في مدرستي.</p>
    <div class="bar-row" style="margin:0"><button class="btn primary" id="mpGo" type="button">سحب الجدول من مدرستي</button>${S.mpullAt?`<span class="small muted">آخر سحب: ${esc(new Date(S.mpullAt).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',hour:'2-digit',minute:'2-digit'}))}</span>`:''}</div>
-   <label style="display:flex;gap:8px;align-items:center" class="small"><input type="checkbox" id="mpWeek" ${S.auto.mweekly?'checked':''}> تحديث أسبوعي صباح كل أحد (إذا كانت مدرستي مفتوحة)، مع إشعار بالتغييرات قبل تطبيقها</label></div>`}
+   <label style="display:flex;gap:8px;align-items:center" class="small"><input type="checkbox" id="mpWeek" ${S.auto.mweekly?'checked':''}> تحديث أسبوعي صباح كل أحد (إذا كانت مدرستي مفتوحة)، مع إشعار بالتغييرات قبل تطبيقها</label>
+   <label style="display:flex;gap:8px;align-items:center" class="small"><input type="checkbox" id="mdAuto" ${S.auto.mday?'checked':''}> سحب حصص اليوم تلقائيًا كل 20 دقيقة خلال الدوام (المتزامنة وروابطها، وغير المتزامنة، وما لم يُحضَّر). يحتاج حساب قائد أو وكيل، وتفتح الإضافة مدرستي في تبويب مثبّت.</label></div>`}
 function mpDiff(rows){const key=r=>r.d+'|'+r.p+'|'+r.c;const A={},B={};S.rows.forEach(r=>A[key(r)]=r);rows.forEach(r=>B[key(r)]=r);const out=[];
   const nm=x=>normAr(x).replace(/\s/g,'');
   for(const k in B){const a=A[k],b=B[k];if(!a)out.push({k,b,kind:'add'});else if(nm(a.t)!==nm(b.t))out.push({k,a,b,kind:'chg'})}
   for(const k in A)if(!B[k])out.push({k,a:A[k],kind:'del'});return out}
 function onMpull(v){if(!v||!Array.isArray(v.rows)||!v.rows.length||isFol())return;if((S.mpullAt||0)>=v.at)return;
-  if(!v.auto){if(v.school&&(S.demo||/تجريبية|اسم مدرستك/.test(S.settings.school)))S.settings.school=v.school;S.mpullAt=v.at;MP=null;
+  if(!v.auto){if(v.school&&(S.demo||/تجريبية|اسم مدرستك/.test(S.settings.school)))S.settings.school=v.school;S.mpullAt=v.at;MP=null;applyTimes(v.times);
     applyRows({rows:v.rows.map(r=>Object.assign({},r)),bad:v.skipped||0});return}
   const df=mpDiff(v.rows);if(!df.length){S.mpullAt=v.at;save();return}MP=Object.assign({},v,{diff:df});render()}
 function mpBar(){if(MPH&&!isFol())return `<div class="alertbar" style="background:var(--accent-soft);color:var(--ink)">📱 وصلت ${MPH.list.length} رقم جوال من مدرستي. <button class="btn primary" data-mp="phones">مطابقة واعتماد</button></div>`;if(!MP||isFol())return'';return `<div class="alertbar" style="background:var(--accent-soft);color:var(--ink)">🔄 تغيّر الجدول في مدرستي: ${MP.diff.length} تغيير.
@@ -343,7 +344,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!
   if(k==='phones')mphOpen();
   if(k==='close'){const s=document.querySelector('.sheet');if(s)s.remove()}
   if(k==='skip'){S.mpullAt=MP.at;MP=null;save();render()}
-  if(k==='apply'){const s=document.querySelector('.sheet');if(s)s.remove();const v=MP;MP=null;S.mpullAt=v.at;applyRows({rows:v.rows.map(r=>Object.assign({},r)),bad:0})}});
+  if(k==='apply'){const s=document.querySelector('.sheet');if(s)s.remove();const v=MP;MP=null;S.mpullAt=v.at;applyTimes(v.times);applyRows({rows:v.rows.map(r=>Object.assign({},r)),bad:0})}});
 let MPH=null;
 function onMphones(v){if(!v||!Array.isArray(v.list)||!v.list.length||isFol())return;if((S.mphAt||0)>=v.at)return;MPH=v;
   if(!document.querySelector('.sheet')&&!needLock())mphOpen()}
@@ -353,7 +354,43 @@ function mphOpen(){if(!MPH)return;const v=MPH;MPH=null;S.mphAt=v.at;
   save();render();const miss=phStats().miss.length;
   toast(`اعتُمد ${n} رقم تلقائيًا`+(miss?` · ينقص ${miss}`:' · اكتملت الجوالات'));
   if(rest.length){const useful=rest.filter(x=>!T.some(t=>phoneOf(t)===x.ph));if(useful.length&&miss)phPreview(useful,'لم تتطابق تلقائيًا')}}
-if(EXT){chrome.storage.local.get(['mpull','mphones']).then(o=>{onMpull(o.mpull);onMphones(o.mphones)});chrome.storage.onChanged.addListener((ch,a)=>{if(a!=='local')return;if(ch.mpull)onMpull(ch.mpull.newValue);if(ch.mphones)onMphones(ch.mphones.newValue)})}
+if(EXT){chrome.storage.local.get(['mpull','mphones','mday:'+today()]).then(o=>{onMpull(o.mpull);onMphones(o.mphones);onMday(o['mday:'+today()])});chrome.storage.onChanged.addListener((ch,a)=>{if(a!=='local')return;if(ch.mpull)onMpull(ch.mpull.newValue);if(ch.mphones)onMphones(ch.mphones.newValue);for(const k in ch)if(k.startsWith('mday:'))onMday(ch[k].newValue)})}
+/* ---- حصص اليوم من مدرستي (متابعة تحضير الحصص) ---- */
+const KLD={sync:['ok','متزامنة'],async:['','غير متزامنة · لا تحتاج رصد'],unprep:['late','لم تُحضَّر في مدرستي']};
+function dayOf_(date){return (S.mday||{})[date]||null}
+function dayX(date,r){const D=dayOf_(date);return D&&D.m?D.m[r.p+'|'+r.c]||null:null}
+function isNA(date,r){const x=dayX(date,r);return !!(x&&x.k==='async')}
+function effLink(date,r){const x=dayX(date,r);if(x&&x.k==='sync'&&x.u)return x.u;if(x&&x.k==='async')return'';return r.l}
+function applyTimes(t){if(!t||typeof t!=='object')return;let n=0;const ok=v=>/^\d{2}:\d{2}$/.test(v||'');
+  Object.keys(t).forEach(k=>{const p=+k,v=t[k];if(!(p>=1&&p<=S.settings.times.length)||!Array.isArray(v)||!ok(v[0]))return;const e=ok(v[1])?v[1]:S.settings.times[p-1][1];
+    if(S.settings.times[p-1][0]!==v[0]||S.settings.times[p-1][1]!==e){S.settings.times[p-1]=[v[0],e];n++}});if(n)toast(`حُدّثت أوقات ${n} حصة من مدرستي`)}
+function onMday(v){if(!v||!v.date||!Array.isArray(v.lessons))return;S.mday=S.mday||{};const cur=S.mday[v.date];if(cur&&cur.at>=v.at)return;
+  const m={};v.lessons.forEach(x=>{if(x.rk)m[x.rk]={k:x.k,u:x.u||'',ti:x.title||''}});
+  S.mday[v.date]={at:v.at,sum:v.sum||{sync:0,async:0,unprep:0,total:0},m,un:v.lessons.filter(x=>x.k==='unprep').map(x=>({p:x.p,c:x.c,t:x.t,rk:x.rk||''})),nm:v.unmatched||0};
+  Object.keys(S.mday).sort().slice(0,-10).forEach(k=>delete S.mday[k]);
+  let n=0;const d=wd(v.date);if(!isFol())v.lessons.forEach(x=>{if(x.k!=='sync'||!x.u||!x.rk)return;const r=S.rows.find(z=>z.d===d&&z.p+'|'+z.c===x.rk);if(r&&!r.l){r.l=x.u;n++}});
+  save();render();if(n)toast(`أُضيف ${n} رابط Teams من مدرستي`)}
+function mdayHTML(){if(isFol())return'';const D=dayOf_(V.date),live=EXT&&V.date===today();
+  if(!D)return live?`<div class="autobar">📅 حصص اليوم من مدرستي لم تُسحب بعد<button class="btn" id="mdNow" type="button">سحب الآن</button></div>`:'';
+  const s=D.sum,at=new Date(D.at);
+  return `<div class="autobar">📅 مدرستي (${pad(at.getHours())}:${pad(at.getMinutes())}): متزامنة <b>${s.sync}</b> · غير متزامنة <b>${s.async}</b> · ${s.unprep?`<b style="color:var(--late)">لم تُحضَّر ${s.unprep}</b>`:'<b style="color:var(--ok)">كل الحصص محضّرة</b>'}${D.nm?` · <span class="muted">${D.nm} لا تقابل الجدول</span>`:''}${live?'<button class="btn" id="mdNow" type="button">تحديث</button>':''}${D.un.length?'<button class="btn wa" id="prepB" type="button">تذكير بالتحضير</button>':''}</div>`}
+function prepGroups(date){const D=dayOf_(date);if(!D)return[];const d=wd(date),by={};
+  D.un.forEach(x=>{const r=S.rows.find(z=>z.d===d&&z.p+'|'+z.c===x.rk);const t=r?r.t:x.t;(by[t]=by[t]||{t,L:[]}).L.push({p:x.p,c:r?r.c:x.c})});
+  return Object.values(by).map(o=>{o.L.sort((a,b)=>a.p-b.p);o.per=o.L.map(x=>x.p).join('، ');o.cls=[...new Set(o.L.map(x=>x.c))].join('، ');o.tm=(S.settings.times[o.L[0].p-1]||[''])[0];
+    o.ph=cleanPh(phoneOf(o.t));o.text=fillTpl(tplOf('prep'),{name:o.t,period:o.per,class:o.cls,time:o.tm,link:'',school:S.settings.school});return o})}
+function prepSheet(){const G=prepGroups(V.date);if(!G.length){toast('لا حصص غير محضّرة');return}const d=document.createElement('div');d.className='sheet';
+  d.innerHTML=`<div><h2 style="font-size:18px">تذكير بتحضير الحصص في مدرستي</h2><p class="small muted">حصص اليوم التي لم تُحضَّر حتى آخر سحب. رسالة واحدة لكل معلم.</p>
+   <div style="display:grid;gap:8px">${G.map((o,i)=>`<div class="bulk-row"><div><b>الأستاذ/ ${esc(o.t)}</b> <span class="small muted">· الحصة ${esc(o.per)} · ${esc(o.cls)}</span></div>
+    ${o.ph?(apiOn()?`<button class="btn wa" data-prepapi="${i}" type="button">${IC.wa} إرسال</button>`:`<a class="btn wa" href="${esc(waUrl(o.ph,o.text))}" target="_blank" rel="noopener">${IC.wa} إرسال</a>`):'<span class="pill">لا جوال</span>'}</div>`).join('')}</div>
+   <div class="bar-row"><button class="btn" data-x type="button">إغلاق</button></div></div>`;
+  d.querySelector('[data-x]').onclick=()=>d.remove();
+  d.querySelectorAll('[data-prepapi]').forEach(b=>b.onclick=async()=>{const o=G[+b.dataset.prepapi];b.disabled=true;
+    try{const j=await apiSend('prep',o.ph,{name:o.t,period:o.per,class:o.cls,time:o.tm,school:S.settings.school},o.text,'prep|'+o.t+'|'+V.date);b.textContent=j.dup?'أُرسلت سابقًا':'✓ أُرسلت'}catch(e){b.disabled=false;toast(String(e.message||e))}});
+  document.body.append(d)}
+document.addEventListener('click',e=>{const b=e.target.closest('#mdNow,#prepB');if(!b)return;
+  if(b.id==='prepB'){prepSheet();return}
+  b.disabled=true;b.textContent='⏳ جارٍ السحب…';chrome.runtime.sendMessage({cmd:'mdNow'},r=>{if(chrome.runtime.lastError)r=null;
+    if(r&&r.ok)toast(`سُحبت حصص اليوم: ${r.sum.total} حصة`);else{toast((r&&r.err)||'تعذّر السحب. افتح مدرستي وسجّل الدخول بحساب القائد أو الوكيل');b.disabled=false;b.textContent='سحب الآن'}})});
 function updBar(){if(!EXT||!UPD)return'';return `<div class="alertbar" style="background:var(--accent-soft);color:var(--ink)">🔔 تحديث جديد لإضافة راصد ${esc(UPD.version)} (لديك ${esc(UPD.current)})${UPD.notes?': '+esc(UPD.notes):''}
   <div class="bar-row" style="margin-top:8px">${UPD.zip?`<a class="btn primary" href="${esc(UPD.zip)}" target="_blank" rel="noopener">${IC.dl} تنزيل التحديث</a>`:''}<span class="small" style="font-weight:500">فك الضغط داخل مجلد الإضافة نفسه (استبدال الملفات)، ثم اضغط ↻ على الإضافة في صفحة الإضافات. بياناتك لا تتأثر.</span></div></div>`}
 const PLANS={free:'المجانية',trial:'التجربة (14 يومًا)',basic:'الأساسية',pro:'الاحترافية'};
@@ -361,7 +398,7 @@ function curPlan(){if(!S.sync)return'free';const p=S.sync.plan||'trial',u=S.sync
 const proOK=()=>['pro','trial'].includes(curPlan());
 const daysLeft=()=>{const u=S.sync&&S.sync.until;if(!u)return null;return Math.round((pd(u)-pd(today()))/864e5)};
 function pushCfg(){if(!EXT)return;const c={rows:S.rows,times:S.settings.times,school:S.settings.school,mgr:S.settings.mgr,mgrPh:S.settings.mgrPh,
-  fols:(S.settings.fols||[]).map(f=>({name:f.name,ph:f.ph||'',periods:f.periods||[]})),api:S.sync?{code:S.sync.code,key:S.sync.key}:null,tpl:Object.assign({},TPLD,S.settings.tpl||{}),watchT:weekRepeat(),auto:Object.assign({},S.auto,{on:!!(S.auto.on&&proOK()),wa:proOK()?S.auto.wa:{remind:false,report:false,esc:false,pre:false,max:0}})};const j=JSON.stringify(c);if(j===lastCfg)return;lastCfg=j;chrome.storage.local.set({cfg:c})}
+  fols:(S.settings.fols||[]).map(f=>({name:f.name,ph:f.ph||'',periods:f.periods||[]})),api:S.sync?{code:S.sync.code,key:S.sync.key}:null,tpl:Object.assign({},TPLD,S.settings.tpl||{}),watchT:weekRepeat(),auto:Object.assign({},S.auto,{on:!!(S.auto.on&&proOK()),mday:!!(S.auto.mday&&proOK()),wa:proOK()?S.auto.wa:{remind:false,report:false,esc:false,pre:false,prep:false,max:0}})};const j=JSON.stringify(c);if(j===lastCfg)return;lastCfg=j;chrome.storage.local.set({cfg:c})}
 function weekRepeat(){try{let a=today();const st=addD(a,-Math.max(0,wd(a)));const cnt={};for(let i=0;i<5;i++){const ds=addD(st,i);if(ds>a)break;
   for(const k in S.marks){if(!k.startsWith(ds+'|'))continue;const m=S.marks[k];if(m.st==='late'||m.st==='bad'){const t=teacherOf(k,m);if(t)cnt[t]=(cnt[t]||0)+1}}}
   return Object.keys(cnt).filter(t=>cnt[t]>=2)}catch(e){return[]}}
@@ -464,7 +501,7 @@ function syncSetupHTML(){
    <div class="small" id="syncSt">${syncStHTML()}</div>
    <div class="bar-row" style="margin:0"><button class="btn" id="syncNowB">مزامنة الآن</button><button class="btn danger" id="syncOff">إيقاف المزامنة في هذا الجهاز</button></div></div></div>`}
 function teacherOf(k,m){if(m&&m.t)return m.t;const[d,p,c]=k.split('|');const r=S.rows.find(x=>x.d===wd(d)&&x.p===+p&&x.c===c);return r?r.t:''}
-function mergeAuto(){let ch=false;for(const[k,r]of Object.entries(AUTO)){if(k[0]==='_'||!r||!r.final||r.st==='unk')continue;const m=S.marks[k];
+function mergeAuto(){let ch=false;for(const[k,r]of Object.entries(AUTO)){if(k[0]==='_'||!r||!r.final||r.st==='unk'||r.st==='na')continue;const m=S.marks[k];
   if((!m||m.src==='auto')&&(!m||m.st!==r.st)){S.marks[k]={st:r.st,at:r.at,src:'auto',t:r.t||teacherOf(k),by:'🤖 آلي'};markSync(k);ch=true}}if(ch)store.set(KEY,JSON.stringify(S))}
 function ensureAuto(){if(!EXT||AUTO._date===V.date)return;const d=V.date;AUTO={_date:d};PRE={};
   chrome.storage.local.get(['res:'+d,'pre:'+d,'hb','test:last','walog:'+d,'watest']).then(o=>{if(V.date!==d)return;AUTO=Object.assign({_date:d},o['res:'+d]||{});PRE=o['pre:'+d]||{};HB=o.hb||null;TEST=o['test:last']||null;WALOG=o['walog:'+d]||{};WATEST=o.watest||null;mergeWA();mergeAuto();render()})}
@@ -529,6 +566,7 @@ function autoSetupHTML(){
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="waRemind" ${S.auto.wa.remind?'checked':''}> تذكير المعلم تلقائيًا إذا لم يُوجد في الفحص الأول (مرة واحدة لكل حصة)</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="waEsc" ${S.auto.wa.esc?'checked':''}> إن بقي غير موجود في الفحص الثاني: تنبيه المتابع المسند للحصة (أو المدير) بدل تكرار التذكير للمعلم</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="waPre" ${S.auto.wa.pre?'checked':''}> تذكير قبل الحصة بخمس دقائق لمن تأخّر أو غاب مرتين فأكثر هذا الأسبوع فقط</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="waPrep" ${S.auto.wa.prep?'checked':''}> تذكير المعلم بتحضير حصته في مدرستي قبل موعدها بساعة تقريبًا (مرة واحدة يوميًا، يحتاج سحب حصص اليوم)</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="waMorn" ${S.auto.wa.morn?'checked':''}> تقرير الصباح للمدير قبل الحصة الأولى بنصف ساعة (الحصص بلا رابط والمعلمون بلا جوال)</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="waWeek" ${S.auto.wa.week?'checked':''}> التقرير الأسبوعي مع المؤشرات للمدير كل خميس بعد آخر حصة</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="waReport" ${S.auto.wa.report?'checked':''}> إرسال تقرير اليوم للمدير بعد آخر حصة بـ20 دقيقة</label>
@@ -580,8 +618,8 @@ function defaultDate(){let a=ymd(new Date());while(wd(a)<0)a=addD(a,-1);return a
 const today=()=>ymd(new Date());
 
 function rowsFor(date,p){const d=wd(date);return S.rows.filter(r=>r.d===d&&r.p===p).sort((a,b)=>a.c.localeCompare(b.c,'ar'))}
-function tally(list,date){const o={ok:0,late:0,bad:0,un:0,nl:0,total:list.length};
-  list.forEach(r=>{if(!r.l){o.nl++}const m=S.marks[mk(date,r.p,r.c)];if(m)o[m.st]++;else o.un++});return o}
+function tally(list,date){const o={ok:0,late:0,bad:0,un:0,nl:0,na:0,total:list.length};
+  list.forEach(r=>{const m=S.marks[mk(date,r.p,r.c)];const x=dayX(date,r);if(!m&&x&&x.k==='async'){o.na++;o.total--;return}if(!effLink(date,r)){o.nl++}if(m)o[m.st]++;else o.un++});return o}
 
 /* ============ نصوص الرسائل ============ */
 /* ---- الإرسال عبر واتساب الرسمي (API) من الخادم ---- */
@@ -721,15 +759,15 @@ function nowView(){const d=wd(V.date);
   const bulk=bulkTargets(list);
   const w=x=>t.total?(x/t.total*100):0;
   h+=`<div class="prog" aria-hidden="true"><i class="ok" style="width:${w(t.ok)}%"></i><i class="late" style="width:${w(t.late)}%"></i><i class="bad" style="width:${w(t.bad)}%"></i></div>
-   <div class="legend num"><span>رُصد <b>${t.total-t.un}</b> من ${t.total}</span><span>حاضر <b>${t.ok}</b></span><span>متأخر <b>${t.late}</b></span><span>غائب <b>${t.bad}</b></span>${t.nl?`<span>بلا رابط <b>${t.nl}</b></span>`:''}</div>${autoBarHTML()}${bulk.length?`<div class="autobar"><button class="btn wa hot" id="bulkB">${IC.wa} تذكير جماعي (${bulk.length})</button><span>لمن لم يُرصد حضوره أو سُجّل غائبًا/متأخرًا ولم يُذكَّر</span></div>`:''}
+   <div class="legend num"><span>رُصد <b>${t.total-t.un}</b> من ${t.total}</span><span>حاضر <b>${t.ok}</b></span><span>متأخر <b>${t.late}</b></span><span>غائب <b>${t.bad}</b></span>${t.nl?`<span>بلا رابط <b>${t.nl}</b></span>`:''}${t.na?`<span>غير متزامنة <b>${t.na}</b></span>`:''}</div>${autoBarHTML()}${mdayHTML()}${bulk.length?`<div class="autobar"><button class="btn wa hot" id="bulkB">${IC.wa} تذكير جماعي (${bulk.length})</button><span>لمن لم يُرصد حضوره أو سُجّل غائبًا/متأخرًا ولم يُذكَّر</span></div>`:''}
    <div class="bar-row"><button class="btn" id="quickB" type="button">⚡ الوضع السريع</button>${!isFol()?'<button class="btn" data-archive type="button">📜 أرشيف الإرسال</button>':''}${notiBtnHTML()}</div>
    <div class="list">`;
   list.forEach(r=>{const k=mk(V.date,r.p,r.c);const m=S.marks[k];const sent=S.sent[k];const ph=normPhone(r.ph);
-    h+=`<div class="row" data-st="${m?m.st:''}"><div class="who"><div class="cls">${esc(r.c)}</div><div class="tch"><button class="tlink" data-teacher="${esc(r.t)}">الأستاذ/ ${esc(r.t)}</button></div>${r.s?`<div class="les" title="${esc(r.s)}">📘 ${esc(r.s)}</div>`:''}</div>
+    h+=`<div class="row" data-st="${m?m.st:''}"><div class="who"><div class="cls">${esc(r.c)}</div><div class="tch"><button class="tlink" data-teacher="${esc(r.t)}">الأستاذ/ ${esc(r.t)}</button></div>${r.s?`<div class="les" title="${esc(r.s)}">📘 ${esc(r.s)}</div>`:''}${(()=>{const x=dayX(V.date,r);return x?`<div class="les"><span class="pill ${KLD[x.k][0]}">${KLD[x.k][1]}</span>${x.ti?` ${esc(x.ti)}`:''}</div>`:''})()}</div>
      <div class="acts">
-      ${r.l?`<a class="btn" href="${esc(r.l)}" target="_blank" rel="noopener">${IC.teams} Teams</a>`:`<span class="pill bad">بلا رابط</span>`}
+      ${effLink(V.date,r)?`<a class="btn" href="${esc(effLink(V.date,r))}" target="_blank" rel="noopener">${IC.teams} Teams</a>`:isNA(V.date,r)?`<span class="pill">بلا اجتماع</span>`:`<span class="pill bad">بلا رابط</span>`}
       <div class="seg" role="group" aria-label="حالة المعلم">${['ok','late','bad'].map(v=>`<button data-k="${esc(k)}" data-t="${esc(r.t)}" data-v="${v}" aria-pressed="${m&&m.st===v}">${ST[v]}</button>`).join('')}</div>
-      ${ph?(apiOn()?`<button class="btn wa ${hotWA(k,m,sent)?'hot':''}" data-api="${esc(k)}" type="button">${IC.wa} ${sent?'إعادة التذكير':'إرسال تذكير'}</button>`:`<a class="btn wa ${hotWA(k,m,sent)?'hot':''}" data-sent="${esc(k)}" href="${esc(waUrl(r.ph,remindText(r,V.date)))}" target="_blank" rel="noopener">${IC.wa} تذكير</a>`):`<span class="pill">لا جوال</span>`}
+      ${isNA(V.date,r)&&!m?'':ph?(apiOn()?`<button class="btn wa ${hotWA(k,m,sent)?'hot':''}" data-api="${esc(k)}" type="button">${IC.wa} ${sent?'إعادة التذكير':'إرسال تذكير'}</button>`:`<a class="btn wa ${hotWA(k,m,sent)?'hot':''}" data-sent="${esc(k)}" href="${esc(waUrl(r.ph,remindText(r,V.date)))}" target="_blank" rel="noopener">${IC.wa} تذكير</a>`):`<span class="pill">لا جوال</span>`}
      </div>
      ${noteHTML(k,m,sent,r)}
     </div>`});
@@ -746,7 +784,7 @@ function dayView(){const d=wd(V.date);
     h+=`<tr><td><button class="btn" data-goto="${p}">ح${p}</button></td><td>${tm[0]}</td><td class="c">${x.ok}</td><td class="c">${x.late}</td><td class="c">${x.bad}</td><td class="c">${x.un}</td>
      <td><div class="mini"><i class="ok" style="width:${w(x.ok)}%"></i><i class="late" style="width:${w(x.late)}%"></i><i class="bad" style="width:${w(x.bad)}%"></i></div></td></tr>`});
   h+=`</tbody></table></div></div>`;
-  const per={};S.rows.filter(r=>r.d===d).forEach(r=>{const m=S.marks[mk(V.date,r.p,r.c)];const o=per[r.t]||(per[r.t]={t:r.t,n:0,ok:0,late:0,bad:0,un:0});o.n++;if(m)o[m.st]++;else o.un++});
+  const per={};S.rows.filter(r=>r.d===d).forEach(r=>{const m=S.marks[mk(V.date,r.p,r.c)];if(!m&&isNA(V.date,r))return;const o=per[r.t]||(per[r.t]={t:r.t,n:0,ok:0,late:0,bad:0,un:0});o.n++;if(m)o[m.st]++;else o.un++});
   const arr=Object.values(per).sort((a,b)=>b.bad-a.bad||b.late-a.late||a.t.localeCompare(b.t,'ar'));
   h+=`<div class="section"><h3>المعلمون</h3><div class="tbl"><table class="num"><thead><tr><th>المعلم</th><th>حصصه</th><th>حاضر</th><th>متأخر</th><th>غائب</th><th>لم يُرصد</th></tr></thead><tbody>
    ${arr.map(o=>`<tr><td><button class="tlink" data-teacher="${esc(o.t)}">الأستاذ/ ${esc(o.t)}</button></td><td class="c">${o.n}</td><td class="c">${o.ok}</td><td class="c" style="color:${o.late?'var(--late)':''}">${o.late}</td><td class="c" style="color:${o.bad?'var(--bad)':''}">${o.bad}</td><td class="c">${o.un}</td></tr>`).join('')}
@@ -875,6 +913,7 @@ function bindSetup(){
   bindPhones();bindSend();bindTpl();bindIcs();loadPrices();if(((S.auto.wa||{}).via)==='api')loadSendCfg();
   const mg=$('#mpGo');if(mg)mg.onclick=()=>{chrome.runtime.sendMessage({cmd:'mpOpen'});toast('افتح مدرستي واتبع اللوحة الظاهرة أسفل الصفحة')};
   const mw=$('#mpWeek');if(mw)mw.onchange=()=>{S.auto.mweekly=mw.checked;save();toast(mw.checked?'فُعّل التحديث الأسبوعي':'أُوقف التحديث الأسبوعي')};
+  const ma=$('#mdAuto');if(ma)ma.onchange=()=>{if(ma.checked&&!proOK()){ma.checked=false;toast('السحب التلقائي ضمن الباقة الاحترافية');return}S.auto.mday=ma.checked;save();toast(ma.checked?'فُعّل سحب حصص اليوم':'أُوقف سحب حصص اليوم')};
   $('#cpTpl').onclick=()=>copyText(TPL_HEAD.join('\t')+'\nالأحد\t1\tالأول أ\tاسم المعلم\t05xxxxxxxx\t');
   const drop=$('#drop'),fi=$('#file');
   fi.onchange=()=>fi.files[0]&&readSchedule(fi.files[0]);
@@ -893,7 +932,7 @@ function bindSetup(){
     store.sset('rl-role','mgr');save();V.date=null;V.p=null;render();toast('استُوردت النسخة')}catch(_){toast('الملف ليس نسخة راصد صالحة')}};
   const sa=$('#saveAuto');if(sa)sa.onclick=()=>{const raw=$('#autoSkip').value;const list=raw.split(/[،,]/).map(x=>x.trim()).filter(Boolean);const sk=[];
     list.forEach(x=>{const p=parseInt(x.replace(/\D/g,''),10);const d=dayIdx(x.replace(/\d/g,''));if(d>=0&&p>=1&&p<=7)sk.push(d+'-'+p)});
-    S.auto=Object.assign(S.auto,{on:$('#autoOn').checked,sound:$('#autoSound').checked,skip:list,sk,wa:Object.assign({},S.auto.wa,{remind:$('#waRemind').checked,esc:$('#waEsc').checked,pre:$('#waPre').checked,morn:$('#waMorn').checked,week:$('#waWeek').checked,report:$('#waReport').checked,max:Math.max(1,Math.min(200,+$('#waMax').value||40))})});save();render();toast(S.auto.on?'الفحص الآلي مفعّل':'الفحص الآلي متوقف')};
+    S.auto=Object.assign(S.auto,{on:$('#autoOn').checked,sound:$('#autoSound').checked,skip:list,sk,wa:Object.assign({},S.auto.wa,{remind:$('#waRemind').checked,esc:$('#waEsc').checked,pre:$('#waPre').checked,prep:!!($('#waPrep')&&$('#waPrep').checked),morn:$('#waMorn').checked,week:$('#waWeek').checked,report:$('#waReport').checked,max:Math.max(1,Math.min(200,+$('#waMax').value||40))})});save();render();toast(S.auto.on?'الفحص الآلي مفعّل':'الفحص الآلي متوقف')};
   const wt=$('#waTest');if(wt)wt.onclick=()=>{if(!S.settings.mgrPh){toast('أضف جوال المدير في بيانات المدرسة');return}WATEST=null;$('#waTestOut').textContent='⏳ جارٍ الإرسال… راقب نافذة الفحص';chrome.runtime.sendMessage({cmd:'waTest'})};
   const lb=$('#licB');if(lb)lb.onclick=activateLicense;
   const rt=$('#runTest');if(rt)rt.onclick=()=>{let link=$('#testLink').value.trim(),t=$('#testT').value.trim();
@@ -1138,15 +1177,16 @@ const TPLD={
  pre:'الأستاذ/ {الاسم}\nالسلام عليكم ورحمة الله وبركاته\nتذكير بحصتك ({الحصة}) للصف {الصف} الساعة {الوقت}.\nرابط الحصة: {الرابط}\nشاكرين تعاونكم\n{المدرسة}',
  esc:'تنبيه متابعة – {المدرسة}\nالأستاذ/ {الاسم} لم يدخل الحصة ({الحصة}) للصف {الصف} حتى الساعة {الوقت}.',
  thanks:'الأستاذ/ {الاسم}\nالسلام عليكم ورحمة الله وبركاته\nنشكر لكم انضباطكم في الحصص الافتراضية، فقد بلغت نسبة حضوركم {النسبة}% هذا الشهر.\nبارك الله في جهودكم\n{المدرسة}',
+ prep:'الأستاذ/ {الاسم}\nالسلام عليكم ورحمة الله وبركاته\nحصتك ({الحصة}) للصف {الصف} اليوم لم تُحضَّر بعد في منصة مدرستي، نأمل تحضيرها قبل موعدها الساعة {الوقت}.\nشاكرين تعاونكم\n{المدرسة}',
  nudge:'الأستاذ/ {الاسم}\nالسلام عليكم ورحمة الله وبركاته\nنود التذكير بأهمية الدخول إلى الحصص الافتراضية في وقتها، فقد سُجّل هذا الشهر تأخر ({التأخر}) وغياب ({الغياب}).\nشاكرين تعاونكم\n{المدرسة}'};
-const TPLN={rem:'تذكير المعلم عند عدم دخوله',pre:'تذكير قبل الحصة',esc:'تنبيه المتابع/المدير',thanks:'رسالة شكر للمعلم',nudge:'تنبيه ودّي للمعلم'};
+const TPLN={rem:'تذكير المعلم عند عدم دخوله',pre:'تذكير قبل الحصة',esc:'تنبيه المتابع/المدير',thanks:'رسالة شكر للمعلم',nudge:'تنبيه ودّي للمعلم',prep:'تذكير بتحضير الحصة في مدرستي'};
 const TPL_BAN=/المحترم|سعادة|لطيف|الرصد الآلي|آلي|آليًا|اليا|آليا/;
 const tplOf=k=>((S.settings.tpl||{})[k])||TPLD[k];
 function fillTpl(t,v){let s=String(t);const map={'الاسم':v.name,'الحصة':v.period,'الصف':v.class,'الوقت':v.time,'الرابط':v.link,'المدرسة':v.school,'النسبة':v.pct,'التأخر':v.late,'الغياب':v.bad};
   s=s.split('\n').filter(line=>!(/\{الرابط\}/.test(line)&&!v.link)).join('\n');
   return s.replace(/\{([^{}]+)\}/g,(m,k)=>k in map?String(map[k]??''):m)}
 function tplCheck(k,t){t=String(t||'').trim();if(!t)return'النص فارغ';if(TPL_BAN.test(t))return'لا تُستخدم الألقاب (المحترم، سعادة، لطيف) ولا يُذكر أسلوب الفحص';
-  if(['rem','pre','thanks','nudge'].includes(k)&&!/^الأستاذ\/ \{الاسم\}/.test(t))return'رسالة المعلم تبدأ بـ «الأستاذ/ {الاسم}»';if(t.length>900)return'النص طويل';return''}
+  if(['rem','pre','thanks','nudge','prep'].includes(k)&&!/^الأستاذ\/ \{الاسم\}/.test(t))return'رسالة المعلم تبدأ بـ «الأستاذ/ {الاسم}»';if(t.length>900)return'النص طويل';return''}
 function tplHTML(){if(isFol())return'';return `<div class="section"><h3>٨. نصوص الرسائل وشعار التقارير</h3><div class="card" style="display:grid;gap:12px">
   <p class="small muted" style="margin:0">المتغيرات: {الاسم} {الحصة} {الصف} {الوقت} {الرابط} {المدرسة} {النسبة} {التأخر} {الغياب}. سطر الرابط يُحذف تلقائيًا إن لم يكن للحصة رابط.</p>
   ${Object.keys(TPLD).map(k=>`<label class="f">${TPLN[k]}<textarea class="pastebox tplT" data-k="${k}" style="min-height:${k==='esc'?70:120}px">${esc(tplOf(k))}</textarea></label>`).join('')}
@@ -1192,6 +1232,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(
 function mornText(date){const d=wd(date);if(d<0)return'';const L=S.rows.filter(r=>r.d===d);const noL=L.filter(r=>!r.l);const T=[...new Set(L.map(r=>r.t))];const noP=T.filter(t=>!cleanPh(phoneOf(t)));
   const lines=[`☀️ جاهزية اليوم – ${S.settings.school}`,`${DAYS[d]} ${fmtDate(date)}`,'',`📚 الحصص: ${L.length} · المعلمون: ${T.length}`];
   if(noL.length){lines.push('',`🔗 حصص بلا رابط (${noL.length}):`);noL.sort((a,b)=>a.p-b.p).slice(0,15).forEach(r=>lines.push(`• الحصة ${r.p} – ${r.c} – الأستاذ/ ${r.t}`));if(noL.length>15)lines.push('• …')}
+  const MD=dayOf_(date);if(MD){lines.push('',`📅 من مدرستي: متزامنة ${MD.sum.sync} · غير متزامنة ${MD.sum.async} · لم تُحضَّر ${MD.sum.unprep}`);if(MD.un.length){MD.un.slice().sort((a,b)=>a.p-b.p).slice(0,12).forEach(x=>lines.push(`• الحصة ${x.p} – ${x.c} – الأستاذ/ ${x.t}`));if(MD.un.length>12)lines.push('• …')}}
   if(noP.length){lines.push('',`📵 معلمون بلا جوال (${noP.length}):`);noP.slice(0,10).forEach(t=>lines.push(`• الأستاذ/ ${t}`))}
   if(!noL.length&&!noP.length)lines.push('','✅ كل الحصص لها روابط وكل المعلمين لهم جوالات.');
   return lines.join('\n')}
@@ -1309,7 +1350,7 @@ async function orderPlan(plan){if(!S.sync){toast('فعّل المزامنة أو
 document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b)orderPlan(b.dataset.order)});
 
 /* ---- أرشيف الإرسال: رسائل الخادم + ما أُرسل من واتساب الجهاز ---- */
-const KIND={rem:'تذكير المعلم',pre:'تذكير قبل الحصة',esc:'تنبيه متابعة',rep:'تقرير اليوم',morn:'تقرير الصباح',week:'تقرير الأسبوع',thanks:'رسالة شكر',nudge:'تنبيه ودّي',test:'رسالة اختبار'};
+const KIND={rem:'تذكير المعلم',pre:'تذكير قبل الحصة',esc:'تنبيه متابعة',rep:'تقرير اليوم',morn:'تقرير الصباح',week:'تقرير الأسبوع',thanks:'رسالة شكر',nudge:'تنبيه ودّي',prep:'تذكير بالتحضير',test:'رسالة اختبار'};
 const SRC_ERR=e=>String(e||'').replace(/wsk_[A-Za-z0-9]+/g,'wsk_••••').slice(0,140);
 async function openArchive(days){days=days||1;const since=addD(today(),-(days-1));const rows=[];let srvErr='';
   if(S.sync&&S.sync.role==='mgr'){try{const r=await rpc('lite_send_list',{p_code:S.sync.code,p_key:S.sync.key,p_days:days});

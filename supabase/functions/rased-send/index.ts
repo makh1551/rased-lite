@@ -26,6 +26,7 @@ const TPL: Record<string, { slug: string; vars: string[] }> = {
   week: { slug: "rased_week",    vars: ["school", "date"] },
   thanks: { slug: "rased_thanks", vars: ["name", "school"] },
   nudge: { slug: "rased_nudge",  vars: ["name", "school"] },
+  prep:  { slug: "rased_prep",    vars: ["name", "period", "class", "time", "school"] },
 };
 
 function e164(p: string): string {

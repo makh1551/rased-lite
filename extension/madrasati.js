@@ -185,6 +185,110 @@
     return { school, classes: classes.length, rows: clean, errs };
   }
 
+  /* ---------- حصص المعلمين من «متابعة تحضير الحصص» (GetCal) ----------
+     لكل معلم: الحصة ووقتها والصف والمادة والعنوان ونوعها (متزامنة/غير متزامنة/لم تُحضَّر) ورابط Teams.
+     تحتاج صلاحية قائد أو وكيل في المدرسة. قراءة فقط. */
+  const ymdL = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const LSK = 'rasedEnc:';
+  async function getHTML(u) { const r = await fetch(u, { credentials: 'include', headers: { Accept: 'text/html' } }); if (!r.ok) throw new Error('HTTP ' + r.status); if (/\/Account\/Login|login\.madrasati/i.test(r.url)) throw new Error('انتهت جلسة مدرستي، سجّل الدخول ثم أعد المحاولة'); return r.text(); }
+  const encIn = html => { const m = String(html).match(/\/SchoolManagment\/Teachers\?SchoolId=([^"'&#\s]+)/i); return m ? decodeURIComponent(m[1]) : ''; };
+  async function teachersEnc() {
+    let e = encIn(document.documentElement.innerHTML); if (e) return e;
+    const sc = detectSchool(); try { e = localStorage.getItem(LSK + (sc ? sc.id : '')) || ''; } catch (x) {} if (e) return e;
+    for (const u of ['/', '/Dashboards/Schools']) { try { e = encIn(await getHTML(u)); if (e) break; } catch (x) {} }
+    if (!e && sc) e = sc.id;
+    try { if (e && sc) localStorage.setItem(LSK + sc.id, e); } catch (x) {}
+    return e;
+  }
+  async function getTeachers() {
+    const enc = await teachersEnc(); if (!enc) throw new Error('لم أجد صفحة المعلمين. افتح الصفحة الرئيسية للمدرسة في مدرستي ثم أعد المحاولة.');
+    const map = new Map();
+    for (let pg = 1; pg <= 15; pg++) {
+      const html = await getHTML('/SchoolManagment/Teachers?SchoolId=' + encodeURIComponent(enc) + '&Page=' + pg);
+      const doc = new DOMParser().parseFromString(html, 'text/html'); let added = 0;
+      doc.querySelectorAll('a[href*="/Lessons/TimeTable/"]').forEach(a => {
+        const m = (a.getAttribute('href') || '').match(/\/Lessons\/TimeTable\/([^/?#"']+)/i); if (!m || map.has(m[1])) return;
+        const row = a.closest('tr, .dga-defualt-card, .card, li');
+        const name = bestName(row ? (row.matches('tr') ? [...row.children].map(c => c.textContent) : (row.innerText || row.textContent || '').split(/\n/)) : [a.textContent]) || cleanName(a.textContent);
+        map.set(m[1], { id: m[1], name }); added++;
+      });
+      if (!added) break;
+    }
+    if (!map.size) throw new Error('لم أجد معلمين بجداول. تأكد أن حسابك قائد أو وكيل في هذه المدرسة.');
+    return [...map.values()];
+  }
+  async function calCtx(tid) {
+    const html = await getHTML('/SchoolManagment/Lessons/TimeTable/' + encodeURIComponent(tid));
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const sid = (doc.querySelector('#_hndSchoolId, input[name="_hndSchoolId"]') || {}).value || (html.match(/_hndSchoolId["'][^>]*value=["']([^"']+)/i) || [])[1] || '';
+    if (!sid) throw new Error('لم أتعرّف على رقم المدرسة في صفحة جدول المعلم');
+    return { sid, tk: token(doc) || token() };
+  }
+  const toHM = v => {
+    if (v == null || v === '') return '';
+    const s = String(v); const dm = s.match(/\/Date\((\d+)/); if (dm) { const d = new Date(+dm[1]); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    const m = toAr(s).match(/(\d{1,2}):(\d{2})/); if (!m) return ''; let h = +m[1]; if (/م|PM/i.test(s) && h < 12) h += 12; if (/ص|AM/i.test(s) && h === 12) h = 0; return pad(h) + ':' + m[2];
+  };
+  const kindOf = x => +x.Status !== 2 ? 'unprep' : (+x.LessonType === 1 || +x.ClassType === 3 || x.AllowVCR === true) ? 'sync' : 'async';
+  async function getCal(ctx, tid, date) {
+    const body = new URLSearchParams({ Date: ymdL(date), index: String(date.getDay()), SchoolId: ctx.sid, TechearId: tid });
+    const h = { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json, text/javascript, */*' };
+    if (ctx.tk) { h.RequestVerificationToken = ctx.tk; body.append('__RequestVerificationToken', ctx.tk); }
+    const r = await fetch('/SchoolManagment/Lessons/GetCal', { method: 'POST', credentials: 'include', headers: h, body: body.toString() });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(); const T = (j && (j.TimeTable || (j.data && j.data.TimeTable) || (j.Data && j.Data.TimeTable))) || (Array.isArray(j) ? j : []);
+    return (T || []).filter(x => x && x.SlotNumber).map(x => {
+      const k = kindOf(x), u = String(x.PresenterUrl || '');
+      return { p: +x.SlotNumber, start: toHM(x.StartTime || x.stime), end: toHM(x.EndTime), c: cleanClass(x.ClassRoomName || ''), s: String(x.SubjectName || '').trim(),
+        title: k === 'unprep' ? null : (String(x.Title || '').trim() || null), k, u: k === 'sync' && /^https:\/\/teams\.(microsoft|live)\.com\//i.test(u) ? u : '', ms: +x.Status, school: x.SchoolName || '' };
+    });
+  }
+  async function readCfg() { try { return (await chrome.storage.local.get('cfg')).cfg || null; } catch (e) { return null; } }
+  const ckey = s => norm(s).replace(/الصف/g, ' ').split(' ').filter(Boolean).map(w => w.replace(/^ال/, '')).join(' ');
+  const tkey = s => norm(s).split(' ').filter(w => w.length > 1).slice(0, 2).join(' ');
+  // ربط كل حصة بصفّها في جدول راصد: الحصة + الصف، أو الحصة + المعلم
+  function matchRows(lessons, rows, d) {
+    const R = (rows || []).filter(r => r.d === d), byC = {}, byT = {};
+    R.forEach(r => { byC[r.p + '|' + ckey(r.c)] = r; byT[r.p + '|' + tkey(r.t)] = r; });
+    lessons.forEach(x => { const r = byC[x.p + '|' + ckey(x.c)] || byT[x.p + '|' + tkey(x.t)]; x.rk = r ? r.p + '|' + r.c : ''; });
+    return lessons;
+  }
+  async function pullDay(opts) {
+    opts = opts || {}; const date = opts.date ? new Date(opts.date + 'T12:00:00') : new Date(); const d = date.getDay();
+    const sc = detectSchool() || { id: '', name: '' };
+    if (d > 4) return { v: 2, date: ymdL(date), at: Date.now(), weekend: true, school: sc.name, lessons: [], sum: { total: 0, sync: 0, async: 0, unprep: 0 }, errs: [] };
+    const T = await getTeachers(); const ctx = await calCtx(T[0].id);
+    const lessons = [], errs = []; let done = 0, school = sc.name;
+    await pool(T, 4, async t => {
+      try { (await getCal(ctx, t.id, date)).forEach(x => { if (x.school && !school) school = x.school; lessons.push(Object.assign(x, { t: t.name, tid: t.id })); }); }
+      catch (e) { errs.push((t.name || 'معلم') + ': ' + e.message); }
+      opts.onp && opts.onp('day', ++done, T.length);
+    });
+    lessons.sort((a, b) => a.p - b.p || a.c.localeCompare(b.c, 'ar', { numeric: true }));
+    const cfg = await readCfg(); matchRows(lessons, cfg && cfg.rows, d);
+    const sum = { total: lessons.length, sync: 0, async: 0, unprep: 0 }; lessons.forEach(x => sum[x.k]++);
+    return { v: 2, date: ymdL(date), at: Date.now(), school, teachers: T.length, lessons, sum, unmatched: lessons.filter(x => !x.rk).length, errs };
+  }
+  async function saveDay(day) { await chrome.storage.local.set({ ['mday:' + day.date]: day, mdayLast: { date: day.date, at: day.at, sum: day.sum, err: '' } }); }
+  // الجدول الأسبوعي من حصص المعلمين: أدق من قراءة جداول الفصول لأن اسم المعلم يأتي مباشرة
+  async function pullWeekCal(opts) {
+    const T = await getTeachers(); const ctx = await calCtx(T[0].id);
+    let ws = weekStart(new Date()); if (new Date().getDay() > 4) ws = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7);
+    const jobs = []; T.forEach(t => [0, 1, 2, 3, 4].forEach(i => jobs.push({ t, d: i, date: new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i) })));
+    const rows = [], errs = new Set(); let done = 0;
+    await pool(jobs, 5, async j => {
+      try { (await getCal(ctx, j.t.id, j.date)).forEach(x => rows.push({ d: j.d, p: x.p, c: x.c, s: x.s, t: j.t.name, tid: j.t.id, start: x.start, end: x.end, l: x.u || '' })); }
+      catch (e) { errs.add((j.t.name || 'معلم') + ': ' + e.message); }
+      opts.onp && opts.onp('cal', ++done, jobs.length);
+    });
+    const seen = new Set(), clean = [];
+    rows.sort((a, b) => a.c.localeCompare(b.c, 'ar', { numeric: true }) || a.d - b.d || a.p - b.p).forEach(r => { const k = r.d + '|' + r.p + '|' + r.c; if (seen.has(k) || !(r.p >= 1 && r.p <= 8) || !r.c) return; seen.add(k); clean.push(r); });
+    // أوقات الحصص الأكثر تكرارًا لكل رقم حصة
+    const tm = {}; rows.forEach(r => { if (!r.start) return; const o = tm[r.p] || (tm[r.p] = {}); const k = r.start + '-' + (r.end || ''); o[k] = (o[k] || 0) + 1; });
+    const times = {}; Object.keys(tm).forEach(p => { const best = Object.entries(tm[p]).sort((a, b) => b[1] - a[1])[0][0].split('-'); times[p] = best; });
+    return { school: detectSchool() || { name: '' }, classes: new Set(clean.map(r => r.c)).size, rows: clean, errs: [...errs], times, via: 'cal' };
+  }
+
   /* ---------- اللوحة ---------- */
   let box = null, last = null;
   const CSS = `#rasedMP{position:fixed;z-index:2147483646;bottom:18px;left:18px;width:min(440px,calc(100vw - 36px));max-height:calc(100vh - 36px);overflow:auto;direction:rtl;text-align:right;
@@ -208,8 +312,13 @@
   function draw(inner) {
     const sc = detectSchool();
     box.innerHTML = `<div class="hd"><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d4f57" stroke-width="2.6" stroke-linecap="round" ><path d="M7.5 9.75A6.75 6.75 0 0 1 14.25 16.5" stroke="#1b8a8f"/><path d="M7.5 4.5A12 12 0 0 1 19.5 16.5"/><circle cx="7.5" cy="16.5" r="2.4" fill="#1b8a8f" stroke="none"/></svg></span><b>راصد · السحب من مدرستي</b><button class="x" id="mpX" title="إغلاق">×</button></div>
-      <div class="bd">${inner || `<div class="mu">${sc ? 'المدرسة محددة ✓' : '⚠️ اختر المدرسة وافتح صفحة «الفصول» أولًا.'} يقرأ راصد جدول كل فصل لهذا الأسبوع (الحصة، المادة، المعلم)، ولا يغيّر شيئًا في مدرستي.</div>
-        <div class="row"><button class="b" id="mpS">فحص عينة (فصل واحد)</button><button class="b p" id="mpA">سحب جدول كل الفصول</button></div>
+      <div class="bd">${inner || `<b>📅 حصص اليوم وروابط Teams</b>
+        <div class="mu">يقرأ «متابعة تحضير الحصص» لكل معلم: المتزامنة برابطها، وغير المتزامنة، وما لم يُحضَّر بعد. يحتاج حساب قائد أو وكيل.</div>
+        <div class="row"><button class="b p" id="mpD">سحب حصص اليوم</button></div>
+        <hr style="border:0;border-top:1px solid #e7eeee;margin:4px 0">
+        <b>🗓️ الجدول الأسبوعي</b>
+        <div class="mu">${sc ? 'المدرسة محددة ✓' : '⚠️ اختر المدرسة أولًا.'} يقرأ راصد حصص كل معلم لهذا الأسبوع (الحصة، الصف، المادة، الوقت)، وإن لم تتوفر الصلاحية يقرأ جداول الفصول. لا يغيّر شيئًا في مدرستي.</div>
+        <div class="row"><button class="b p" id="mpA">سحب الجدول الأسبوعي</button><button class="b" id="mpS">فحص عينة (فصل واحد)</button></div>
         <hr style="border:0;border-top:1px solid #e7eeee;margin:4px 0">
         <b>📱 أرقام جوالات المعلمين</b>
         <div class="mu">افتح «الإدارة المدرسية ← المعلمون» (أو أي صفحة فيها قائمة المعلمين)، ثم اضغط الزر. إن كانت القائمة على عدة صفحات فانتقل للتالية واضغط مرة أخرى، فيجمعها راصد معًا.</div>
@@ -217,16 +326,21 @@
     box.querySelector('#mpX').onclick = () => { box.style.display = 'none'; chrome.storage.local.remove('mpUntil'); };
     const s = box.querySelector('#mpS'), a = box.querySelector('#mpA');
     if (s) s.onclick = () => run(true); if (a) a.onclick = () => run(false);
+    const dd = box.querySelector('#mpD'); if (dd) dd.onclick = runDay;
     const ph = box.querySelector('#mpPh'); if (ph) ph.onclick = runPhones;
     const ps = box.querySelector('#mpPhSend'); if (ps) ps.onclick = sendPhones;
   }
   function prog(kind, a, b) {
     const L = box.querySelector('#mpL'), I = box.querySelector('#mpI'); if (!L) return;
-    L.textContent = kind === 'class' ? `قراءة الفصول: ${a} من ${b}` : `إكمال أسماء المعلمين: ${a} من ${b}`; I.style.width = Math.round(a / Math.max(1, b) * 100) + '%';
+    L.textContent = kind === 'class' ? `قراءة الفصول: ${a} من ${b}` : kind === 'day' ? `قراءة حصص المعلمين: ${a} من ${b}` : kind === 'cal' ? `قراءة أسبوع المعلمين: ${a} من ${b}` : `إكمال أسماء المعلمين: ${a} من ${b}`; I.style.width = Math.round(a / Math.max(1, b) * 100) + '%';
   }
   async function run(sample) {
-    draw(`<div id="mpL" class="mu">جارٍ التحضير…</div><div class="bar"><i id="mpI"></i></div>`);
-    try { last = await pull({ sample, onp: prog }); last.sample = sample; preview(); }
+    last = null; draw(`<div id="mpL" class="mu">جارٍ التحضير…</div><div class="bar"><i id="mpI"></i></div>`);
+    try {
+      if (!sample) { try { last = await pullWeekCal({ onp: prog }); if (!last.rows.length) throw new Error('لا حصص'); } catch (e) { console.warn('[راصد] حصص المعلمين', e); last = null; } }
+      if (!last || sample) last = await pull({ sample, onp: prog });
+      last.sample = sample; preview();
+    }
     catch (e) { draw(`<div class="warn">${esc(e.message || e)}</div><div class="row"><button class="b" id="mpS">فحص عينة</button><button class="b p" id="mpA">إعادة المحاولة</button></div>`); }
   }
   function preview() {
@@ -249,6 +363,23 @@
     box.querySelector('#mpB').onclick = () => draw();
     const sd = box.querySelector('#mpSend'); if (sd) sd.onclick = () => send(false);
   }
+  const KL = { sync: 'متزامنة', async: 'غير متزامنة', unprep: 'لم تُحضَّر' };
+  async function runDay() {
+    draw(`<div id="mpL" class="mu">قراءة قائمة المعلمين…</div><div class="bar"><i id="mpI"></i></div>`);
+    try {
+      const day = await pullDay({ onp: prog }); await saveDay(day);
+      const S_ = day.sum, un = day.lessons.filter(x => x.k === 'unprep');
+      let h = `<div class="ok">✓ حُفظت حصص اليوم في راصد، ويستخدمها الفحص الآلي مباشرة.</div>
+        <div class="st"><div><b>${S_.sync}</b>متزامنة</div><div><b>${S_.async}</b>غير متزامنة</div><div><b>${S_.unprep}</b>لم تُحضَّر</div></div>
+        <div class="mu">${day.teachers} معلم · ${S_.total} حصة${day.unmatched ? ` · ${day.unmatched} حصة لا تقابل جدول راصد (حدّث الجدول الأسبوعي)` : ''}</div>`;
+      if (day.errs.length) h += `<div class="warn">تعذّر قراءة: ${esc(day.errs.slice(0, 3).join(' · '))}${day.errs.length > 3 ? ' …' : ''}</div>`;
+      if (un.length) h += `<b>لم تُحضَّر بعد</b><table><tr><th>الحصة</th><th>الصف</th><th>المعلم</th></tr>${un.slice(0, 15).map(x => `<tr><td>${x.p}</td><td>${esc(x.c)}</td><td>${esc(x.t)}</td></tr>`).join('')}</table>`;
+      h += `<div class="row"><button class="b p" id="mpGo">فتح راصد</button><button class="b" id="mpD">سحب مرة أخرى</button><button class="b" id="mpB">رجوع</button></div>`;
+      draw(h); box.querySelector('#mpGo').onclick = () => chrome.runtime.sendMessage({ cmd: 'openApp' });
+      box.querySelector('#mpD').onclick = runDay; box.querySelector('#mpB').onclick = () => draw();
+    } catch (e) { draw(`<div class="warn">${esc(e.message || e)}</div><div class="row"><button class="b p" id="mpD">إعادة المحاولة</button><button class="b" id="mpB">رجوع</button></div>`); box.querySelector('#mpD').onclick = runDay; box.querySelector('#mpB').onclick = () => draw(); }
+  }
+
   /* ---------- أرقام المعلمين من صفحة المعلمين (قراءة فقط) ---------- */
   const PH = new Map();   // phone -> name (يتجمع عبر الصفحات خلال الجلسة)
   try { JSON.parse(sessionStorage.getItem('rasedPH') || '[]').forEach(x => PH.set(x.ph, x.name)); } catch (e) {}
@@ -336,8 +467,8 @@
   }
 
   async function send(auto) {
-    const rows = last.rows.filter(r => r.t).map(r => ({ d: r.d, p: r.p, c: r.c, t: r.t, s: r.s, ph: '', l: '' }));
-    await chrome.storage.local.set({ mpull: { at: Date.now(), auto: !!auto, school: last.school.name || '', classes: last.classes, skipped: last.rows.length - rows.length, rows } });
+    const rows = last.rows.filter(r => r.t).map(r => ({ d: r.d, p: r.p, c: r.c, t: r.t, s: r.s, ph: '', l: r.l || '' }));
+    await chrome.storage.local.set({ mpull: { at: Date.now(), auto: !!auto, via: last.via || 'class', times: last.times || null, school: last.school.name || '', classes: last.classes, skipped: last.rows.length - rows.length, rows } });
     if (!auto) { draw(`<div class="ok">✓ أُرسل الجدول إلى راصد: ${rows.length} حصة.</div><div class="mu">ارجع إلى صفحة راصد، وستجد الجدول محدّثًا مع بقاء الجوالات والروابط المحفوظة.</div><div class="row"><button class="b p" id="mpGo">فتح راصد</button></div>`);
       box.querySelector('#mpGo').onclick = () => chrome.runtime.sendMessage({ cmd: 'openApp' }); }
   }
@@ -350,6 +481,7 @@
   chrome.runtime.onMessage.addListener((m, s, reply) => {
     if (!m) return;
     if (m.cmd === 'mpOpen') { chrome.storage.local.set({ mpUntil: Date.now() + 60 * 60e3 }); open(); reply({ ok: 1 }); }
-    if (m.cmd === 'mpAuto') { (async () => { try { last = await pull({}); await send(true); reply({ ok: 1, n: last.rows.length }); } catch (e) { reply({ ok: 0, err: String(e.message || e) }); } })(); return true; }
+    if (m.cmd === 'mdAuto') { (async () => { try { const day = await pullDay({}); await saveDay(day); reply({ ok: 1, day }); } catch (e) { const err = String(e.message || e); try { await chrome.storage.local.set({ mdayLast: { date: ymdL(new Date()), at: Date.now(), err } }); } catch (x) {} reply({ ok: 0, err }); } })(); return true; }
+    if (m.cmd === 'mpAuto') { (async () => { try { try { last = await pullWeekCal({}); if (!last.rows.length) throw 0; } catch (e) { last = await pull({}); } await send(true); reply({ ok: 1, n: last.rows.length }); } catch (e) { reply({ ok: 0, err: String(e.message || e) }); } })(); return true; }
   });
 })();

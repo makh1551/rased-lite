@@ -12,12 +12,23 @@ const mk = (d, p, c) => `${d}|${p}|${c}`;
 const getCfg = async () => (await chrome.storage.local.get('cfg')).cfg;
 const notify = (id, title, message) => chrome.notifications.create(id, { type: 'basic', iconUrl: 'icon128.png', priority: 2, title, message });
 
-function plan(cfg, date) {
+/* حصص اليوم من مدرستي (إن سُحبت): المتزامنة برابط اليوم، وغير المتزامنة لا تُفحص */
+const dayOf = async date => (await chrome.storage.local.get('mday:' + date))['mday:' + date] || null;
+function effRows(cfg, day, d, p) {
+  const L = day && Array.isArray(day.lessons) && day.lessons.length ? day.lessons : null;
+  return cfg.rows.filter(r => r.d === d && r.p === p).map(r => {
+    if (!L) return r; const x = L.find(l => l.rk === r.p + '|' + r.c); if (!x) return r;
+    if (x.k === 'sync') return Object.assign({}, r, { l: x.u || r.l, k: 'sync' });
+    if (x.k === 'async') return Object.assign({}, r, { l: '', k: 'async' });
+    return Object.assign({}, r, { k: 'unprep' });
+  });
+}
+function plan(cfg, date, day) {
   const d = wdOf(date); if (d < 0 || !cfg) return [];
   const sk = new Set((cfg.auto && cfg.auto.sk) || []); const out = [];
   for (let p = 1; p <= 7; p++) {
     if (sk.has(d + '-' + p)) continue;
-    const rows = cfg.rows.filter(r => r.d === d && r.p === p); const t = cfg.times[p - 1];
+    const rows = effRows(cfg, day, d, p); const t = cfg.times[p - 1];
     if (!rows.length || !t) continue;
     out.push({ p, rows, linked: rows.filter(r => r.l), start: atTime(date, t[0], 0), end: atTime(date, t[1], 0) });
   }
@@ -32,11 +43,12 @@ async function schedule() {
   chrome.alarms.create('watch', { periodInMinutes: 5 });
   chrome.alarms.create('upd', { periodInMinutes: 360 });
   chrome.alarms.create('mweek', { periodInMinutes: 60 });
+  chrome.alarms.create('mday', { periodInMinutes: 20 });
   prune();
-  const cfg = await getCfg();
+  const cfg = await getCfg(); const DAY = await dayOf(ymd(new Date()));
   if (cfg && cfg.auto && cfg.auto.on) {
     const date = ymd(new Date()), now = Date.now();
-    for (const P of plan(cfg, date)) {
+    for (const P of plan(cfg, date, DAY)) {
       if (!P.linked.length) continue;
       OFF.forEach((o, i) => { const w = P.start + o * 60e3; if (w > now) chrome.alarms.create(`chk|${date}|${P.p}|${i + 1}`, { when: w }); });
       const w = P.start - PRE_MIN * 60e3; if (w > now) chrome.alarms.create(`pre|${date}|${P.p}`, { when: w });
@@ -56,12 +68,13 @@ async function schedule() {
 }
 chrome.runtime.onInstalled.addListener(() => { schedule(); openApp(); checkUpdate(); });
 chrome.runtime.onStartup.addListener(() => { schedule(); checkUpdate(); });
-chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.cfg) schedule(); });
+chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch.cfg || ch['mday:' + ymd(new Date())])) schedule(); });
 chrome.alarms.onAlarm.addListener(a => {
   if (a.name === 'tick') return schedule();
   if (a.name === 'watch') return watch();
   if (a.name === 'upd') return checkUpdate();
   if (a.name === 'mweek') return madrasatiWeekly();
+  if (a.name === 'mday') return madrasatiDay();
   const [kind, date, p, n] = a.name.split('|');
   if (kind === 'chk') enqueue({ date, p: +p, n: +n });
   if (kind === 'pre') enqueue({ pre: true, date, p: +p });
@@ -78,6 +91,7 @@ chrome.runtime.onMessage.addListener((m, s, send) => {
   if (m.cmd === 'test') { enqueue({ test: true, link: m.link, teacher: m.teacher }); send({ ok: 1 }); }
   if (m.cmd === 'openApp') { openApp(); send({ ok: 1 }); }
   if (m.cmd === 'mpOpen') { openMadrasati(); send({ ok: 1 }); }
+  if (m.cmd === 'mdNow') { madrasatiDay(true).then(r => send(r || { ok: 0 })); return true; }
   if (m.cmd === 'waTest') { enqueue({ wa: true, waTest: true, kind: 'test', key: 'test', date: ymd(new Date()), name: 'المدير' }); send({ ok: 1 }); }
 });
 
@@ -152,8 +166,12 @@ async function runCheck({ date, p, n, force }) {
   const cfg = await getCfg(); if (!cfg) return;
   if (!force && !(cfg.auto && cfg.auto.on)) return;
   const d = wdOf(date); if (d < 0) return;
-  const rows = cfg.rows.filter(r => r.d === d && r.p === p && r.l);
+  const all = effRows(cfg, await dayOf(date), d, p), rows = all.filter(r => r.l);
   const key = 'res:' + date;
+  const na = all.filter(r => r.k === 'async');
+  if (na.length) { const res0 = (await chrome.storage.local.get(key))[key] || {}; let ch = false;
+    na.forEach(r => { const k = mk(date, p, r.c); if (!res0[k]) { res0[k] = { t: r.t, final: true, st: 'na', why: 'حصة غير متزامنة في مدرستي', at: hm(new Date()), checks: [] }; ch = true; } });
+    if (ch) await chrome.storage.local.set({ [key]: res0 }); }
   for (const r of rows) {
     const k = mk(date, p, r.c);
     let res = (await chrome.storage.local.get(key))[key] || {};
@@ -194,7 +212,7 @@ async function runCheck({ date, p, n, force }) {
 async function runPre({ date, p }) {
   const cfg = await getCfg(); if (!cfg || !(cfg.auto && cfg.auto.on)) return;
   const d = wdOf(date); if (d < 0) return;
-  const rows = cfg.rows.filter(r => r.d === d && r.p === p && r.l);
+  const rows = effRows(cfg, await dayOf(date), d, p).filter(r => r.l);
   const key = 'pre:' + date; let signinWarned = false;
   for (const r of rows) {
     const o = await probe(r);
@@ -306,7 +324,7 @@ async function runWA(j) {
       : await waSendNow(ph, `✅ اختبار الإرسال الآلي من راصد\n${cfg.school || ''}`);
     await chrome.storage.local.set({ watest: { at: at(), ok: !!r.ok, err: r.err || '' } }); return;
   }
-  if (!({ rem: wa.remind, rep: wa.report, esc: wa.esc, pre: wa.pre, morn: wa.morn, week: wa.week })[j.kind]) return;
+  if (!({ rem: wa.remind, rep: wa.report, esc: wa.esc, pre: wa.pre, morn: wa.morn, week: wa.week, prep: wa.prep })[j.kind]) return;
   const lk = 'walog:' + j.date; const log = (await chrome.storage.local.get(lk))[lk] || {};
   if (log[j.key] && log[j.key].ok) return;
   if (Object.values(log).filter(x => x.ok).length >= (wa.max || 40)) {
@@ -440,6 +458,50 @@ async function madrasatiWeekly() {
   }
   if (o.mweekAsk !== today) { await chrome.storage.local.set({ mweekAsk: today });
     notify('mweek', 'راصد · تحديث الجدول الأسبوعي', 'افتح منصة مدرستي وسجّل الدخول، وسيُحدَّث جدول راصد تلقائيًا خلال ساعة.'); }
+}
+
+/* ---------- سحب حصص اليوم من مدرستي تلقائيًا (كل 20 دقيقة خلال الدوام) ---------- */
+async function madrasatiDay(force) {
+  const cfg = await getCfg(); if (!cfg) return { ok: 0, err: 'افتح راصد مرة أولًا' };
+  if (!force && !(cfg.auto && cfg.auto.mday)) return;
+  const now = new Date(), date = ymd(now), d = wdOf(date);
+  if (!force) {
+    if (d < 0) return;
+    const P = plan(cfg, date, null); if (!P.length) return;
+    if (now.getTime() < P[0].start - 75 * 60e3 || now.getTime() > P[P.length - 1].start) return;
+    const o = (await chrome.storage.local.get('mdayLast')).mdayLast;
+    if (o && o.date === date && !o.err && Date.now() - o.at < 17 * 60e3) return;
+  }
+  let tabs = await chrome.tabs.query({ url: MAD + '*' }), made = false;
+  if (!tabs.length) { const t = await chrome.tabs.create({ url: MAD, pinned: true, active: false }); made = true; await waitLoad(t.id, 45000); await sleep(1500); tabs = [await chrome.tabs.get(t.id)]; }
+  let r = null;
+  for (const t of tabs) { for (let i = 0; i < (made ? 8 : 2); i++) { try { r = await chrome.tabs.sendMessage(t.id, { cmd: 'mdAuto' }); break; } catch (e) { await sleep(1500); } } if (r && r.ok) break; }
+  if (!r) r = { ok: 0, err: 'منصة مدرستي لم تفتح أو لم يُسجَّل الدخول' };
+  if (!r.ok) {
+    const k = 'mdayAsk'; const o = await chrome.storage.local.get(k);
+    if (!force && o[k] !== date) { await chrome.storage.local.set({ [k]: date }); notify('mday', 'راصد · حصص اليوم من مدرستي', 'سجّل الدخول في منصة مدرستي (حساب القائد أو الوكيل) ليسحب راصد حصص اليوم وروابطها. ' + (r.err || '')); }
+    return r;
+  }
+  await prepRemind(cfg, r.day);
+  return { ok: 1, sum: r.day.sum };
+}
+/* تذكير المعلم بتحضير حصته في مدرستي قبل موعدها (مرة واحدة يوميًا لكل معلم) */
+async function prepRemind(cfg, day) {
+  if (!day || !cfg.auto || !cfg.auto.on || !cfg.auto.wa || !cfg.auto.wa.prep) return;
+  const now = Date.now(), by = {};
+  day.lessons.filter(x => x.k === 'unprep' && x.rk).forEach(x => {
+    const tm = (cfg.times[x.p - 1] || [x.start])[0] || x.start; if (!tm) return;
+    const st = atTime(day.date, tm, 0); if (st - now < 10 * 60e3 || st - now > 75 * 60e3) return;
+    const r = cfg.rows.find(z => z.p + '|' + z.c === x.rk && z.d === wdOf(day.date)) || {}; const t = r.t || x.t;
+    const ph = r.ph || (cfg.rows.find(z => z.t === t && z.ph) || {}).ph; if (!ph) return;
+    (by[t] = by[t] || { t, ph, L: [] }).L.push({ p: x.p, c: r.c || x.c, tm });
+  });
+  for (const o of Object.values(by)) {
+    o.L.sort((a, b) => a.p - b.p); const per = o.L.map(x => x.p).join('، '), cls = [...new Set(o.L.map(x => x.c))].join('، '), tm = o.L[0].tm;
+    const r = { t: o.t, c: cls, l: '' };
+    enqueue({ wa: true, kind: 'prep', key: 'prep|' + o.t, k: '', date: day.date, to: o.ph, name: o.t, vars: { name: o.t, period: per, class: cls, time: tm, school: cfg.school || '' },
+      text: tplText(cfg, 'prep', r, per, tm) || `الأستاذ/ ${o.t}\nالسلام عليكم ورحمة الله وبركاته\nحصتك (${per}) للصف ${cls} اليوم لم تُحضَّر بعد في منصة مدرستي، نأمل تحضيرها قبل موعدها الساعة ${tm}.\nشاكرين تعاونكم\n${cfg.school || ''}` });
+  }
 }
 
 /* ---------- تذكير قبل الحصة لمن تكرر تأخره هذا الأسبوع ---------- */
