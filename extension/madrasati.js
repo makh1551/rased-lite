@@ -229,7 +229,11 @@
     const s = String(v); const dm = s.match(/\/Date\((\d+)/); if (dm) { const d = new Date(+dm[1]); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
     const m = toAr(s).match(/(\d{1,2}):(\d{2})/); if (!m) return ''; let h = +m[1]; if (/م|PM/i.test(s) && h < 12) h += 12; if (/ص|AM/i.test(s) && h === 12) h = 0; return pad(h) + ':' + m[2];
   };
-  const kindOf = x => +x.Status !== 2 ? 'unprep' : (+x.LessonType === 1 || +x.ClassType === 3 || x.AllowVCR === true) ? 'sync' : 'async';
+  // قاعدة السحب المعتمدة (30 نوفمبر): Status≠2 ← لم تُحضَّر · LessonType=1 ← متزامنة · LessonType=2 ← غير متزامنة
+  const kindOf = x => +x.Status !== 2 ? 'unprep' : +x.LessonType === 1 ? 'sync' : +x.LessonType === 2 ? 'async' : (+x.ClassType === 3 || x.AllowVCR === true) ? 'sync' : 'async';
+  // ترميز رابط Teams ({ } " والمسافات) ورفض الناقص
+  const encT = u => String(u || '').trim().replace(/\{/g, '%7b').replace(/\}/g, '%7d').replace(/"/g, '%22').replace(/ /g, '%20');
+  const okT = u => /^https:\/\/teams\.(microsoft|live)\.com\/(meet\/\d{6,}\?p=\w+|l\/meetup-join\/19%3a.+%40thread\.(v2|skype)\/\d+(\?context=%7b.*%7d)?$)/i.test(u);
   async function getCal(ctx, tid, date) {
     const body = new URLSearchParams({ Date: ymdL(date), index: String(date.getDay()), SchoolId: ctx.sid, TechearId: tid });
     const h = { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json, text/javascript, */*' };
@@ -238,9 +242,9 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(); const T = (j && (j.TimeTable || (j.data && j.data.TimeTable) || (j.Data && j.Data.TimeTable))) || (Array.isArray(j) ? j : []);
     return (T || []).filter(x => x && x.SlotNumber).map(x => {
-      const k = kindOf(x), u = String(x.PresenterUrl || '');
+      const k = kindOf(x), u = encT(x.PresenterUrl);
       return { p: +x.SlotNumber, start: toHM(x.StartTime || x.stime), end: toHM(x.EndTime), c: cleanClass(x.ClassRoomName || ''), s: String(x.SubjectName || '').trim(),
-        title: k === 'unprep' ? null : (String(x.Title || '').trim() || null), k, u: k === 'sync' && /^https:\/\/teams\.(microsoft|live)\.com\//i.test(u) ? u : '', ms: +x.Status, school: x.SchoolName || '' };
+        title: k === 'unprep' ? null : (String(x.Title || '').trim() || null), k, u: k === 'sync' && okT(u) ? u : '', bad: k === 'sync' && !!u && !okT(u) ? 1 : 0, ms: +x.Status, school: x.SchoolName || '' };
     });
   }
   async function readCfg() { try { return (await chrome.storage.local.get('cfg')).cfg || null; } catch (e) { return null; } }

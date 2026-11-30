@@ -13,10 +13,12 @@ const getCfg = async () => (await chrome.storage.local.get('cfg')).cfg;
 const notify = (id, title, message) => chrome.notifications.create(id, { type: 'basic', iconUrl: 'icon128.png', priority: 2, title, message });
 
 /* حصص اليوم من مدرستي (إن سُحبت): المتزامنة برابط اليوم، وغير المتزامنة لا تُفحص */
+const encT = u => String(u || '').trim().replace(/\{/g, '%7b').replace(/\}/g, '%7d').replace(/"/g, '%22').replace(/ /g, '%20');
 const dayOf = async date => (await chrome.storage.local.get('mday:' + date))['mday:' + date] || null;
 function effRows(cfg, day, d, p) {
   const L = day && Array.isArray(day.lessons) && day.lessons.length ? day.lessons : null;
   return cfg.rows.filter(r => r.d === d && r.p === p).map(r => {
+    if (r.l) r = Object.assign({}, r, { l: encT(r.l) });
     if (!L) return r; const x = L.find(l => l.rk === r.p + '|' + r.c); if (!x) return r;
     if (x.k === 'sync') return Object.assign({}, r, { l: x.u || r.l, k: 'sync' });
     if (x.k === 'async') return Object.assign({}, r, { l: '', k: 'async' });
@@ -38,12 +40,12 @@ function plan(cfg, date, day) {
 /* ---------- الجدولة ---------- */
 async function schedule() {
   const all = await chrome.alarms.getAll();
-  await Promise.all(all.filter(a => /^(chk|pre|prem|warep|morn|wkrep)\|/.test(a.name)).map(a => chrome.alarms.clear(a.name)));
+  await Promise.all(all.filter(a => /^(chk|pre|prem|warep|morn|wkrep|mdp)\|/.test(a.name)).map(a => chrome.alarms.clear(a.name)));
   chrome.alarms.create('tick', { periodInMinutes: 30 });
   chrome.alarms.create('watch', { periodInMinutes: 5 });
   chrome.alarms.create('upd', { periodInMinutes: 360 });
   chrome.alarms.create('mweek', { periodInMinutes: 60 });
-  chrome.alarms.create('mday', { periodInMinutes: 20 });
+  chrome.alarms.create('mday', { periodInMinutes: 10 });
   prune();
   const cfg = await getCfg(); const DAY = await dayOf(ymd(new Date()));
   if (cfg && cfg.auto && cfg.auto.on) {
@@ -54,6 +56,10 @@ async function schedule() {
       const w = P.start - PRE_MIN * 60e3; if (w > now) chrome.alarms.create(`pre|${date}|${P.p}`, { when: w });
       const wr = P.start - 5 * 60e3; if (cfg.auto.wa && cfg.auto.wa.pre && (cfg.watchT || []).length && wr > now) chrome.alarms.create(`prem|${date}|${P.p}`, { when: wr });
     }
+  }
+  if (cfg && cfg.auto && cfg.auto.mday) {   // سحب إضافي من مدرستي قبل كل حصة بخمس دقائق
+    const date = ymd(new Date());
+    for (const P of plan(cfg, date, null)) { const w = P.start - 5 * 60e3; if (w > Date.now()) chrome.alarms.create(`mdp|${date}|${P.p}`, { when: w }); }
   }
   if (cfg && cfg.auto && cfg.auto.wa && cfg.auto.wa.report && cfg.mgrPh) {
     const date = ymd(new Date()); const P = plan(cfg, date);
@@ -76,6 +82,7 @@ chrome.alarms.onAlarm.addListener(a => {
   if (a.name === 'mweek') return madrasatiWeekly();
   if (a.name === 'mday') return madrasatiDay();
   const [kind, date, p, n] = a.name.split('|');
+  if (kind === 'mdp') return madrasatiDay(false, true);
   if (kind === 'chk') enqueue({ date, p: +p, n: +n });
   if (kind === 'pre') enqueue({ pre: true, date, p: +p });
   if (kind === 'prem') preRemind(date, +p);
@@ -460,30 +467,55 @@ async function madrasatiWeekly() {
     notify('mweek', 'راصد · تحديث الجدول الأسبوعي', 'افتح منصة مدرستي وسجّل الدخول، وسيُحدَّث جدول راصد تلقائيًا خلال ساعة.'); }
 }
 
-/* ---------- سحب حصص اليوم من مدرستي تلقائيًا (كل 20 دقيقة خلال الدوام) ---------- */
-async function madrasatiDay(force) {
+/* ---------- سحب حصص اليوم من مدرستي تلقائيًا (كل 10 دقائق خلال الدوام + قبل كل حصة بخمس دقائق) ---------- */
+const MD_FROM = '06:45', MD_TO = '13:30';
+async function madrasatiDay(force, pre) {
   const cfg = await getCfg(); if (!cfg) return { ok: 0, err: 'افتح راصد مرة أولًا' };
   if (!force && !(cfg.auto && cfg.auto.mday)) return;
   const now = new Date(), date = ymd(now), d = wdOf(date);
   if (!force) {
     if (d < 0) return;
     const P = plan(cfg, date, null); if (!P.length) return;
-    if (now.getTime() < P[0].start - 75 * 60e3 || now.getTime() > P[P.length - 1].start) return;
+    const from = Math.min(atTime(date, MD_FROM, 0), P[0].start - 75 * 60e3), to = Math.max(atTime(date, MD_TO, 0), P[P.length - 1].end);
+    if (now.getTime() < from || now.getTime() > to) return;
     const o = (await chrome.storage.local.get('mdayLast')).mdayLast;
-    if (o && o.date === date && !o.err && Date.now() - o.at < 17 * 60e3) return;
+    if (o && o.date === date && !o.err && Date.now() - o.at < (pre ? 2 : 8) * 60e3) return;
   }
+  const prev = await dayOf(date);
   let tabs = await chrome.tabs.query({ url: MAD + '*' }), made = false;
   if (!tabs.length) { const t = await chrome.tabs.create({ url: MAD, pinned: true, active: false }); made = true; await waitLoad(t.id, 45000); await sleep(1500); tabs = [await chrome.tabs.get(t.id)]; }
   let r = null;
   for (const t of tabs) { for (let i = 0; i < (made ? 8 : 2); i++) { try { r = await chrome.tabs.sendMessage(t.id, { cmd: 'mdAuto' }); break; } catch (e) { await sleep(1500); } } if (r && r.ok) break; }
   if (!r) r = { ok: 0, err: 'منصة مدرستي لم تفتح أو لم يُسجَّل الدخول' };
-  if (!r.ok) {
-    const k = 'mdayAsk'; const o = await chrome.storage.local.get(k);
-    if (!force && o[k] !== date) { await chrome.storage.local.set({ [k]: date }); notify('mday', 'راصد · حصص اليوم من مدرستي', 'سجّل الدخول في منصة مدرستي (حساب القائد أو الوكيل) ليسحب راصد حصص اليوم وروابطها. ' + (r.err || '')); }
+  if (!r.ok) {   // تنبيه بعد فشلين متتاليين (مرة لكل سلسلة فشل)
+    const f = (await chrome.storage.local.get('mdayFail')).mdayFail || {};
+    const n = f.date === date ? (f.n || 0) + 1 : 1, told = f.date === date && f.told;
+    await chrome.storage.local.set({ mdayFail: { date, n, told: told || n >= 2 } });
+    if (!force && n >= 2 && !told) notify('mday|' + date, 'راصد · جلسة مدرستي منتهية', 'تعذّر سحب حصص اليوم مرتين متتاليتين. سجّل الدخول في منصة مدرستي (حساب القائد أو الوكيل). ' + (r.err || ''));
     return r;
   }
+  await chrome.storage.local.set({ mdayFail: { date, n: 0, told: false } });
+  await mdayChanges(prev, r.day);
   await prepRemind(cfg, r.day);
   return { ok: 1, sum: r.day.sum };
+}
+/* تنبيه عند تغيّر نوع حصة أو رابطها بين سحبين، وعند رابط ناقص */
+async function mdayChanges(prev, day) {
+  if (!day || !Array.isArray(day.lessons)) return;
+  const AR = { sync: 'متزامنة', async: 'غير متزامنة', unprep: 'لم تُحضَّر' }, key = x => x.p + '|' + (x.tid || x.t) + '|' + x.c;
+  const P = {}; ((prev && prev.lessons) || []).forEach(x => { P[key(x)] = x; });
+  const ch = [];
+  if (prev && Array.isArray(prev.lessons)) day.lessons.forEach(x => {
+    const o = P[key(x)]; if (!o) return;
+    if (o.k !== x.k) ch.push(`ح${x.p} · ${x.c} · ${x.t}: ${AR[o.k] || o.k} ← ${AR[x.k] || x.k}${x.k === 'sync' ? (x.u ? ' (الرابط متوفر)' : ' (بلا رابط)') : ''}`);
+    else if (x.k === 'sync' && (o.u || '') !== (x.u || '')) ch.push(`ح${x.p} · ${x.c} · ${x.t}: ${x.u ? 'تغيّر رابط الحصة' : 'حُذف رابط الحصة'}`);
+  });
+  const bad = day.lessons.filter(x => x.bad && !(P[key(x)] || {}).bad).map(x => `ح${x.p} · ${x.c} · ${x.t}: رابط Teams ناقص في مدرستي`);
+  const all = ch.concat(bad); if (!all.length) return;
+  const log = (await chrome.storage.local.get('mdayLog')).mdayLog || [];
+  const at = hm(new Date()); all.forEach(t => log.unshift({ date: day.date, at, t }));
+  await chrome.storage.local.set({ mdayLog: log.slice(0, 60) });
+  notify('mdch|' + Date.now(), `راصد · تغيّر في حصص اليوم (${all.length})`, all.slice(0, 4).join('\n') + (all.length > 4 ? `\n… و${all.length - 4} أخرى` : ''));
 }
 /* تذكير المعلم بتحضير حصته في مدرستي قبل موعدها (مرة واحدة يوميًا لكل معلم) */
 async function prepRemind(cfg, day) {
