@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم | رايا لوب</title>
+<link rel="icon" href="/admin/site/rayaloop-site/assets/img/mark-color.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --navy:#0B2B55;--navy-900:#071D3B;--navy-700:#123A6E;--navy-50:#EEF2F8;
+  --silver:#A9B1BF;--silver-200:#D9DEE6;--silver-100:#E9ECF1;
+  --bg:#F4F6F9;--card:#fff;--ink:#0F1B2D;--muted:#5B6678;--line:#E3E7EE;
+  --accent:#F5A524;--ok:#0E8A5F;--ok-bg:#E6F5EE;--bad:#C8372D;--bad-bg:#FBEAE8;--warn-bg:#FFF6E5;
+  --r:14px;--sh:0 1px 2px rgba(11,43,85,.06),0 6px 24px rgba(11,43,85,.06);
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--navy-700)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- login ---------- */
+.login{min-height:100%;display:grid;place-items:center;padding:24px;background:
+  radial-gradient(1200px 600px at 90% -10%,rgba(169,177,191,.25),transparent 60%),
+  linear-gradient(160deg,var(--navy) 0%,var(--navy-900) 100%)}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:36px 32px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-card img{height:52px;display:block;margin:0 auto 18px}
+.login-card h1{font-size:20px;text-align:center;margin:0 0 4px;color:var(--navy)}
+.login-card p.sub{text-align:center;color:var(--muted);margin:0 0 24px;font-size:14px}
+.login-foot{text-align:center;color:var(--silver);font-size:12.5px;margin-top:18px}
+
+/* ---------- form controls ---------- */
+.field{display:block;margin-bottom:16px}
+.field>span{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px;color:var(--navy)}
+.field small{display:block;color:var(--muted);font-size:12.5px;margin-top:5px}
+.input,select.input,textarea.input{width:100%;border:1px solid var(--silver-200);background:#fff;border-radius:10px;padding:11px 13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus{border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(18,58,110,.12)}
+textarea.input{resize:vertical;min-height:84px}
+.input.ltr{direction:ltr;text-align:left}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,opacity .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-700)}
+.btn-light{background:var(--navy-50);color:var(--navy)}.btn-light:hover{background:#E1E8F2}
+.btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--silver-200)}.btn-ghost:hover{background:#fff}
+.btn-danger{background:var(--bad-bg);color:var(--bad)}.btn-danger:hover{background:#F6D9D5}
+.btn-accent{background:var(--accent);color:#1d1300}.btn-accent:hover{background:#F0991A}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.block{width:100%;padding:12px}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:8px}
+.btn.loading{pointer-events:none;opacity:.7}
+.btn.loading::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg{border-radius:10px;padding:10px 13px;font-size:14px;margin-bottom:14px}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}.msg.ok{background:var(--ok-bg);color:var(--ok)}.msg.warn{background:var(--warn-bg);color:#7A4B00}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100%}
+.side{background:var(--navy);color:#DCE3EE;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .brand{padding:22px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.side .brand img{height:50px;display:block}
+.side .brand span{display:block;font-size:12px;color:var(--silver);margin-top:8px;letter-spacing:.2px}
+.nav{list-style:none;margin:0;padding:14px 12px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;padding:11px 14px;border-radius:10px;cursor:pointer;font-weight:500;text-align:right}
+.nav button svg{width:20px;height:20px;flex:none;opacity:.85}
+.nav button:hover{background:rgba(255,255,255,.06)}
+.nav button[aria-current=page]{background:#fff;color:var(--navy);font-weight:700}
+.nav .badge{margin-inline-start:auto;background:var(--accent);color:#1d1300;border-radius:20px;font-size:12px;font-weight:700;padding:0 8px;line-height:20px}
+.side-foot{padding:14px 18px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
+.side-foot a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px;opacity:.9}
+.side-foot a:hover{opacity:1}
+.side-foot svg{width:16px;height:16px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:18px 32px;background:var(--bg);position:sticky;top:0;z-index:5}
+.top h2{margin:0;font-size:22px;color:var(--navy)}
+.top .sp{flex:1}
+.view{padding:6px 32px 40px;max-width:1180px;width:100%}
+.view.wide{max-width:none;padding:0;flex:1;display:flex;flex-direction:column}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.card .desc{color:var(--muted);font-size:14px;margin:0 0 16px}
+.kpi{display:flex;flex-direction:column;gap:6px}
+.kpi .lbl{color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:8px}
+.kpi .val{font-size:30px;font-weight:700;color:var(--navy);line-height:1.2}
+.kpi .val.sm{font-size:16px;line-height:1.5}
+.kpi .meta{color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--silver)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-card{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-700) 100%);color:#fff;border-radius:var(--r);padding:26px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;inset-inline-start:-80px;top:-120px;width:320px;height:320px;border-radius:50%;border:40px solid rgba(255,255,255,.04)}
+.hero-card h3{margin:0 0 6px;font-size:20px}
+.hero-card p{margin:0;color:#CFD7E4;font-size:14.5px;max-width:560px}
+.hero-card .sp{flex:1}
+.hero-card .btn-primary{background:#fff;color:var(--navy)}
+.hero-card .btn-ghost{color:#fff;border-color:rgba(255,255,255,.3)}
+.hero-card .btn-ghost:hover{background:rgba(255,255,255,.08)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding:0 40px 14px 0;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;right:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--navy-50);color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--navy-50);color:var(--navy);border-radius:12px;padding:12px 14px;font-size:14px}
+.note svg{width:18px;height:18px;flex:none;margin-top:3px}
+.empty{text-align:center;color:var(--muted);padding:48px 20px}
+.empty svg{width:44px;height:44px;color:var(--silver);margin-bottom:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;font-size:12.5px;font-weight:600;padding:2px 10px;background:var(--silver-100);color:var(--muted)}
+.pill.new{background:var(--warn-bg);color:#8A5300}.pill.contacted{background:var(--navy-50);color:var(--navy)}.pill.won{background:var(--ok-bg);color:var(--ok)}.pill.closed{background:var(--silver-100);color:var(--muted)}
+.pill.panel{background:var(--navy-50);color:var(--navy)}
+
+/* ---------- editor ---------- */
+.ed-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.seg button svg{width:17px;height:17px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,43,85,.12)}
+.ed-status{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.ed-status b{color:#8A5300;background:var(--warn-bg);border-radius:20px;padding:1px 10px}
+.ed-wrap{flex:1;display:flex;min-height:0;background:#E7EBF1}
+.ed-stage{flex:1;display:flex;justify-content:center;padding:18px;min-width:0;overflow:auto}
+.ed-frame{width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:12px;background:#fff;box-shadow:var(--sh);transition:width .25s}
+.ed-stage.mobile .ed-frame{width:400px}
+.ed-side{width:320px;flex:none;background:#fff;border-inline-start:1px solid var(--line);padding:20px;overflow:auto;height:calc(100vh - 114px);position:sticky;top:57px}
+.ed-side h4{margin:0 0 12px;font-size:15px;color:var(--navy)}
+.ed-side .tip{font-size:13.5px;color:var(--muted);margin:0 0 18px}
+.ed-side .tip li{margin-bottom:6px}
+.ed-side hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.ed-loading{position:absolute;inset:0;display:grid;place-items:center;background:rgba(231,235,241,.7);font-weight:600;color:var(--navy)}
+.counter{font-size:12px;color:var(--muted);float:left}
+
+/* ---------- leads ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.lead{display:grid;grid-template-columns:1fr 260px;gap:20px}
+.lead+.lead{margin-top:14px}
+.lead h4{margin:0;font-size:16.5px;color:var(--navy)}
+.lead .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lead dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:10px 0 0;font-size:14px}
+.lead dt{color:var(--muted)}.lead dd{margin:0;word-break:break-word}
+.lead .msgtxt{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.lead aside{border-inline-start:1px solid var(--line);padding-inline-start:20px;display:flex;flex-direction:column;gap:10px}
+.lead .quick{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- history ---------- */
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.hist li:last-child{border-bottom:0}
+.hist .ic{width:36px;height:36px;border-radius:50%;background:var(--navy-50);color:var(--navy);display:grid;place-items:center;flex:none}
+.hist .ic svg{width:18px;height:18px}
+.hist .t{flex:1;min-width:0}
+.hist .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.hist .t span{color:var(--muted);font-size:13px}
+
+/* ---------- toast & modal ---------- */
+.toasts{position:fixed;bottom:22px;left:22px;display:flex;flex-direction:column;gap:10px;z-index:50}
+.toast{background:var(--navy-900);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:380px;font-size:14px;animation:tin .2s ease-out}
+.toast.bad{background:var(--bad)}
+.toast.ok{background:var(--ok)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.modal{position:fixed;inset:0;background:rgba(7,29,59,.45);display:grid;place-items:center;z-index:60;padding:20px}
+.modal .box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 8px;color:var(--navy)}
+.modal p{margin:0 0 20px;color:var(--muted)}
+.modal .actions{justify-content:flex-start}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.ed-side{display:none}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;height:auto;z-index:10;flex-direction:row;align-items:center;overflow-x:auto}
+  .side .brand{border:0;padding:10px 14px}.side .brand img{height:28px}.side .brand span,.side-foot{display:none}
+  .nav{display:flex;padding:8px;gap:4px}.nav button{padding:8px 10px;white-space:nowrap;font-size:13.5px}.nav button svg{display:none}
+  .top{padding:14px 16px;position:static}.view{padding:4px 16px 32px}
+  .g3,.g2{grid-template-columns:1fr}
+  .lead{grid-template-columns:1fr}.lead aside{border:0;padding:0}
+  .ed-bar{padding:10px 12px}.ed-stage{padding:8px}.ed-frame{height:calc(100vh - 190px)}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section class="login" id="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <img src="/admin/site/rayaloop-site/assets/img/logo-color.svg" alt="رايا لوب">
+    <h1>لوحة تحكم الموقع</h1>
+    <p class="sub">سجّل الدخول لإدارة محتوى rayaloop.com</p>
+    <div class="msg bad" id="loginMsg" hidden></div>
+    <input type="text" name="username" value="rayaloop" autocomplete="username" hidden>
+    <label class="field"><span>كلمة المرور</span>
+      <input class="input ltr" type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <button class="btn btn-primary block" type="submit">دخول</button>
+    <p class="login-foot">مؤسسة رايا لوب التجارية</p>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><img src="/admin/site/rayaloop-site/assets/img/logo-white.svg" alt="رايا لوب"><span>لوحة تحكم الموقع</span></div>
+    <ul class="nav" id="nav">
+      <li><button data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button></li>
+      <li><button data-view="editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>تحرير الموقع</button></li>
+      <li><button data-view="contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>بيانات التواصل</button></li>
+      <li><button data-view="leads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>طلبات العملاء<span class="badge" id="leadBadge" hidden></span></button></li>
+      <li><button data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>سجل التعديلات</button></li>
+      <li><button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button></li>
+    </ul>
+    <div class="side-foot"><a href="https://rayaloop.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>فتح rayaloop.com</a></div>
+  </aside>
+
+  <main class="main">
+    <!-- HOME -->
+    <section data-v="home">
+      <div class="top"><h2>أهلًا بك</h2><span class="sp"></span></div>
+      <div class="view grid">
+        <div class="card" id="setupCard" hidden>
+          <h3>خطوة واحدة قبل البدء: اربط اللوحة بملفات الموقع</h3>
+          <p class="desc">ملفات الموقع محفوظة في GitHub. تحتاج اللوحة «مفتاح ربط» منك مرة واحدة حتى تستطيع حفظ تعديلاتك. المفتاح يُحفظ مشفّرًا ولا يظهر لأحد.</p>
+          <ol class="steps" id="setupSteps"></ol>
+        </div>
+        <div class="hero-card">
+          <div><h3>عدّل موقعك مباشرة من هنا</h3><p>انقر على أي نص في الصفحة وغيّره، أو استبدل الصور، ثم اضغط «نشر». يظهر التعديل على rayaloop.com خلال خمس دقائق تقريبًا.</p></div>
+          <span class="sp"></span>
+          <div class="actions"><button class="btn btn-primary" data-go="editor">تحرير الصفحة الرئيسية</button><a class="btn btn-ghost" href="https://rayaloop.com" target="_blank" rel="noopener">عرض الموقع</a></div>
+        </div>
+        <div class="grid g3">
+          <div class="card kpi"><span class="lbl">آخر تحديث للموقع</span><span class="val sm" id="kLast">—</span><span class="meta" id="kLastAt"></span></div>
+          <div class="card kpi"><span class="lbl">طلبات العملاء</span><span class="val" id="kLeads">—</span><span class="meta" id="kLeadsNew"></span></div>
+          <div class="card kpi"><span class="lbl">حالة الربط</span><span class="val sm" id="kGh"><span class="dot"></span> جارٍ الفحص…</span><span class="meta" id="kGhMeta"></span></div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h3>ماذا يمكنك أن تفعل؟</h3>
+            <ul class="tip" style="margin:10px 0 0;padding-inline-start:18px;color:var(--muted)">
+              <li><b style="color:var(--ink)">تحرير الموقع:</b> كل نصوص الصفحة الرئيسية والإنجليزية، والقوائم والخدمات، والصور، وعنوان الصفحة في محركات البحث.</li>
+              <li><b style="color:var(--ink)">بيانات التواصل:</b> تغيير الجوال أو البريد في كل مكان بالموقع بضغطة واحدة.</li>
+              <li><b style="color:var(--ink)">طلبات العملاء:</b> متابعة طلبات نموذج «اطلب خدمة» وتحديث حالتها.</li>
+              <li><b style="color:var(--ink)">سجل التعديلات:</b> كل تعديل محفوظ، وتستطيع إرجاع الموقع لأي نسخة سابقة.</li>
+            </ul></div>
+          <div class="card"><h3>للاطمئنان</h3>
+            <div class="note" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>لا يتغير شيء في الموقع قبل أن تضغط «نشر». وإن نشرت تعديلًا ولم يعجبك، ارجع إليه من «سجل التعديلات» واضغط «استعادة».</span></div>
+            <div class="note" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>التعديل يظهر للزوار خلال 5 دقائق تقريبًا بسبب التخزين المؤقت. حدّث الصفحة بعدها.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section data-v="editor" class="view wide">
+      <div class="ed-bar">
+        <div class="seg" id="pageSeg" role="group" aria-label="الصفحة"></div>
+        <div class="seg" id="devSeg" role="group" aria-label="العرض">
+          <button aria-pressed="true" data-dev="desktop" title="عرض الحاسب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="sr">حاسب</span></button>
+          <button aria-pressed="false" data-dev="mobile" title="عرض الجوال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="sr">جوال</span></button>
+        </div>
+        <span class="ed-status" id="edStatus">لا توجد تعديلات</span>
+        <span style="flex:1"></span>
+        <button class="btn btn-ghost sm" id="edReset" disabled>إلغاء التعديلات</button>
+        <button class="btn btn-primary" id="edSave" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>نشر التعديلات</button>
+      </div>
+      <div class="ed-wrap">
+        <div class="ed-stage" id="edStage" style="position:relative">
+          <iframe class="ed-frame" id="edFrame" title="معاينة الصفحة"></iframe>
+          <div class="ed-loading" id="edLoading">جارٍ تحميل الصفحة…</div>
+        </div>
+        <aside class="ed-side">
+          <h4>طريقة التحرير</h4>
+          <ul class="tip" style="padding-inline-start:18px">
+            <li>مرّر المؤشر على أي نص ثم انقر عليه واكتب.</li>
+            <li>في القوائم: Enter يضيف بندًا جديدًا، والمسح يحذفه.</li>
+            <li>في بقية النصوص: Enter ينزل سطرًا جديدًا.</li>
+            <li>انقر على أي صورة لاستبدالها.</li>
+            <li>العناصر التي عدّلتها تظهر بإطار برتقالي.</li>
+          </ul>
+          <hr>
+          <h4>الظهور في محركات البحث</h4>
+          <label class="field"><span>عنوان الصفحة <em class="counter" id="tCount"></em></span><input class="input" id="metaTitle" maxlength="200"></label>
+          <label class="field"><span>الوصف <em class="counter" id="dCount"></em></span><textarea class="input" id="metaDesc" rows="5" maxlength="400"></textarea><small>يظهر تحت اسم الموقع في نتائج Google وعند مشاركة الرابط. الأفضل بين 120 و160 حرفًا.</small></label>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section data-v="contact">
+      <div class="top"><h2>بيانات التواصل</h2></div>
+      <div class="view grid g2">
+        <form class="card" id="contactForm">
+          <h3>الجوال والبريد</h3>
+          <p class="desc">يتغير الرقم أو البريد في كل مكان بالموقع: الأزرار، رابط واتساب، زر الاتصال، النسخة الإنجليزية، ونموذج الطلب.</p>
+          <label class="field"><span>رقم الجوال وواتساب</span><input class="input ltr" name="phone" inputmode="numeric" placeholder="05XXXXXXXX" pattern="05[0-9]{8}"><small id="phoneInfo"></small></label>
+          <label class="field"><span>البريد الإلكتروني</span><input class="input ltr" name="email" type="email"><small id="emailInfo"></small></label>
+          <button class="btn btn-primary" type="submit">حفظ ونشر</button>
+        </form>
+        <form class="card" id="replaceForm">
+          <h3>بحث واستبدال في النصوص</h3>
+          <p class="desc">لتغيير عبارة تتكرر في أكثر من مكان دفعة واحدة. يبحث في نصوص الصفحتين العربية والإنجليزية فقط.</p>
+          <label class="field"><span>ابحث عن</span><input class="input" name="find" required></label>
+          <label class="field"><span>استبدلها بـ</span><input class="input" name="replace"></label>
+          <div class="msg warn" id="replaceInfo" hidden></div>
+          <div class="actions"><button class="btn btn-light" type="button" id="replaceCheck">عدّ المواضع</button><button class="btn btn-primary" type="submit">استبدال ونشر</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- LEADS -->
+    <section data-v="leads">
+      <div class="top"><h2>طلبات العملاء</h2><span class="sp"></span><button class="btn btn-ghost sm" id="leadsCsv">تنزيل Excel (CSV)</button></div>
+      <div class="view">
+        <div class="toolbar"><div class="seg" id="leadSeg"></div><input class="input" id="leadQ" placeholder="بحث بالاسم أو الجهة أو الرقم" style="max-width:280px;margin-inline-start:auto"></div>
+        <div id="leadList"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section data-v="history">
+      <div class="top"><h2>سجل التعديلات</h2><span class="sp"></span><button class="btn btn-ghost sm" id="histReload">تحديث</button></div>
+      <div class="view"><div class="card"><p class="desc">آخر 25 تعديلًا على ملفات الموقع، الأحدث أولًا. «استعادة» تعيد الصفحتين العربية والإنجليزية ونموذج الطلب كما كانت بعد ذلك التعديل، وتُسجَّل الاستعادة نفسها هنا فتستطيع التراجع عنها.</p><ul class="hist" id="histList"></ul></div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section data-v="settings">
+      <div class="top"><h2>الإعدادات</h2></div>
+      <div class="view grid g2">
+        <form class="card" id="ghForm">
+          <h3>الربط بملفات الموقع (GitHub)</h3>
+          <p class="desc" id="ghState">—</p>
+          <label class="field"><span>مفتاح ربط جديد</span><input class="input ltr" name="token" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><small>أنشئه من <a href="#" data-gh-link target="_blank" rel="noopener">صفحة المفاتيح في GitHub</a> بصلاحية Contents: Read and write على المستودع rased-lite.</small></label>
+          <button class="btn btn-primary" type="submit">حفظ المفتاح</button>
+        </form>
+        <form class="card" id="pwForm">
+          <h3>تغيير كلمة المرور</h3>
+          <p class="desc">بعد التغيير يُسجَّل الخروج من كل الأجهزة الأخرى.</p>
+          <input type="text" name="username" value="rayaloop" autocomplete="username" hidden>
+          <label class="field"><span>كلمة المرور الحالية</span><input class="input ltr" type="password" name="current" autocomplete="current-password" required></label>
+          <label class="field"><span>كلمة المرور الجديدة</span><input class="input ltr" type="password" name="next" autocomplete="new-password" minlength="10" required><small>10 أحرف على الأقل.</small></label>
+          <button class="btn btn-primary" type="submit">تغيير</button>
+        </form>
+        <div class="card"><h3>تسجيل الخروج</h3><p class="desc">تنتهي الجلسة تلقائيًا بعد 12 ساعة.</p><button class="btn btn-danger" id="logout">تسجيل الخروج</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true"><h3 id="mTitle"></h3><p id="mText"></p><div class="actions"><button class="btn btn-primary" id="mOk"></button><button class="btn btn-ghost" id="mCancel">إلغاء</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var GH_NEW='https://github.com/settings/personal-access-tokens/new?name=rayaloop-admin&description='+encodeURIComponent('Raya Loop site admin panel')+'&target_name=makh1551&expires_in=none&contents=write';
+var fmt=new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'});
+function when(iso){try{return fmt.format(new Date(iso))}catch(e){return iso}}
+function ago(iso){var s=(Date.now()-new Date(iso))/1000;if(s<60)return 'قبل لحظات';if(s<3600)return 'قبل '+Math.round(s/60)+' دقيقة';if(s<86400)return 'قبل '+Math.round(s/3600)+' ساعة';return 'قبل '+Math.round(s/86400)+' يوم'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+function api(path,body,method){
+  return fetch('/admin/'+path,{method:method||(body?'POST':'GET'),credentials:'same-origin',headers:body?{'Content-Type':'application/json','X-RL':'1'}:{'X-RL':'1'},body:body?JSON.stringify(body):undefined})
+    .then(function(r){return r.json().catch(function(){return {ok:false,error:'استجابة غير متوقعة ('+r.status+')'}}).then(function(j){j.status=r.status;if(r.status===401&&j.error==='auth'){showLogin();throw j}return j})});
+}
+function toast(text,kind){var t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=text;$('#toasts').appendChild(t);setTimeout(function(){t.remove()},kind==='bad'?7000:4500)}
+function confirmBox(title,text,okLabel,danger){return new Promise(function(res){var m=$('#modal');$('#mTitle').textContent=title;$('#mText').textContent=text;var ok=$('#mOk');ok.textContent=okLabel;ok.className='btn '+(danger?'btn-danger':'btn-primary');m.hidden=false;ok.focus();function done(v){m.hidden=true;ok.onclick=$('#mCancel').onclick=null;res(v)}ok.onclick=function(){done(true)};$('#mCancel').onclick=function(){done(false)};m.onclick=function(e){if(e.target===m)done(false)}})}
+function busy(btn,on){if(!btn)return;btn.disabled=on;btn.classList.toggle('loading',on)}
+
+/* ---------------- auth ---------------- */
+function showLogin(){$('#app').hidden=true;$('#login').hidden=false;setTimeout(function(){$('#loginForm').password.focus()},50)}
+$('#loginForm').addEventListener('submit',function(e){
+  e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true);$('#loginMsg').hidden=true;
+  api('api/login',{password:f.password.value}).then(function(j){if(!j.ok){$('#loginMsg').textContent=j.error;$('#loginMsg').hidden=false;return}f.password.value='';start()}).catch(function(){}).then(function(){busy(b,false)});
+});
+$('#logout').addEventListener('click',function(){api('api/logout',{}).then(function(){location.reload()})});
+
+/* ---------------- nav ---------------- */
+var current=null, loaders={};
+function go(v){
+  if(current==='editor'&&v!=='editor'&&ed.dirty()){confirmBox('لديك تعديلات لم تُنشر','إذا انتقلت الآن ستبقى تعديلاتك في المحرر ولن تُنشر حتى تعود وتضغط «نشر».','انتقال').then(function(ok){if(ok)show(v)});return}
+  show(v);
+}
+function show(v){current=v;$$('[data-v]').forEach(function(s){s.hidden=s.dataset.v!==v});$$('#nav button').forEach(function(b){b.setAttribute('aria-current',b.dataset.view===v?'page':'false')});if(history.replaceState)history.replaceState(null,'','#'+v);if(loaders[v])loaders[v]()}
+$$('#nav button').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.view)})});
+document.addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}});
+$$('[data-gh-link]').forEach(function(a){a.href=GH_NEW});
+
+/* ---------------- status / home ---------------- */
+var STATUS={};
+function loadStatus(){
+  return api('api/status').then(function(s){
+    STATUS=s;
+    var g=$('#kGh');
+    if(s.gh&&s.gh.ok){g.innerHTML='<span class="dot ok"></span> متصل';$('#kGhMeta').textContent=s.gh.expires?('ينتهي المفتاح: '+when(s.gh.expires.replace(' UTC','Z').replace(' ','T'))):'المفتاح بلا تاريخ انتهاء'}
+    else{g.innerHTML='<span class="dot bad"></span> غير مربوط';$('#kGhMeta').textContent=s.gh&&s.gh.error?s.gh.error:'أضف مفتاح الربط لتفعيل الحفظ'}
+    if(s.last){$('#kLast').textContent=s.last.msg;$('#kLastAt').textContent=when(s.last.date)+' · '+ago(s.last.date)}else{$('#kLast').textContent='—'}
+    $('#setupCard').hidden=!!(s.gh&&s.gh.ok);
+    renderSetup();
+    $('#ghState').innerHTML=s.gh&&s.gh.ok?'<span class="dot ok"></span> اللوحة مربوطة وتستطيع الحفظ.'+(s.gh.expires?' ينتهي المفتاح في '+esc(when(s.gh.expires.replace(' UTC','Z').replace(' ','T')))+'.':''):'<span class="dot bad"></span> غير مربوطة بعد. لن تستطيع نشر التعديلات حتى تضيف المفتاح.';
+    buildPageSeg();
+    return s;
+  });
+}
+function renderSetup(){
+  $('#setupSteps').innerHTML=
+    '<li>افتح <a href="'+GH_NEW+'" target="_blank" rel="noopener"><b>صفحة إنشاء المفتاح في GitHub</b></a> (من حساب makh1551).</li>'+
+    '<li>في «Repository access» اختر <b>Only select repositories</b> ثم اختر <b>rased-lite</b>.</li>'+
+    '<li>في «Permissions» تأكد أن <b>Contents</b> على <b>Read and write</b>، ثم اضغط <b>Generate token</b> وانسخ المفتاح.</li>'+
+    '<li><form id="setupForm" style="display:flex;gap:10px;flex-wrap:wrap"><input class="input ltr" name="token" placeholder="ألصق المفتاح هنا github_pat_…" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px"><button class="btn btn-primary" type="submit">ربط</button></form></li>';
+  $('#setupForm').addEventListener('submit',saveToken);
+}
+function saveToken(e){
+  e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true);
+  api('api/github',{token:f.token.value.trim()}).then(function(j){if(!j.ok){toast(j.error,'bad');return}f.token.value='';toast('تم الربط بنجاح. تستطيع الآن نشر التعديلات.','ok');loadStatus()}).catch(function(){}).then(function(){busy(b,false)});
+}
+$('#ghForm').addEventListener('submit',saveToken);
+loaders.home=function(){loadStatus();loadLeadsCount()};
+
+/* ---------------- editor ---------------- */
+var ed=(function(){
+  var frame=$('#edFrame'), page='index.html', doc=null, fileSha=null, orig={}, changed={}, uploads={}, metaOrig={t:'',d:''}, loaded=false;
+  var INLINE={A:1,B:1,STRONG:1,EM:1,I:1,SPAN:1,BR:1,SMALL:1,SUP:1,SUB:1,MARK:1,U:1,BDI:1,TIME:1,ABBR:1};
+  var SKIP={SCRIPT:1,STYLE:1,SVG:1,FORM:1,NOSCRIPT:1,TEMPLATE:1,IFRAME:1,VIDEO:1,SELECT:1,TEXTAREA:1,INPUT:1,HEAD:1};
+  var TEXTUAL={H1:1,H2:1,H3:1,H4:1,H5:1,H6:1,P:1,LI:1,SUMMARY:1,BLOCKQUOTE:1,FIGCAPTION:1,DT:1,DD:1,TH:1,TD:1,LABEL:1,BUTTON:1,A:1,SPAN:1,B:1,STRONG:1,SMALL:1,EM:1,DIV:1,UL:1,OL:1,ADDRESS:1,CITE:1};
+  function inlineOnly(el){for(var c=el.firstElementChild;c;c=c.nextElementSibling){if(!INLINE[c.tagName]||!inlineOnly(c))return false}return true}
+  function isList(el){if(el.tagName!=='UL'&&el.tagName!=='OL')return false;for(var c=el.firstElementChild;c;c=c.nextElementSibling){if(c.tagName!=='LI'||!inlineOnly(c))return false}return el.children.length>0}
+  function candidate(el){
+    if(!TEXTUAL[el.tagName]||!el.textContent.trim())return false;
+    if(el.querySelector('svg,img,picture,video,iframe,input,select,textarea'))return false;
+    return isList(el)||((el.tagName!=='UL'&&el.tagName!=='OL')&&inlineOnly(el));
+  }
+  function walk(el,out){for(var c=el.firstElementChild;c;c=c.nextElementSibling){if(SKIP[c.tagName.toUpperCase()]||c.hidden)continue;if(candidate(c))out.push(c);else walk(c,out)}return out}
+  function clean(el){
+    var c=el.cloneNode(true);
+    (function fix(node){
+      for(var k=node.firstChild;k;){var next=k.nextSibling;
+        if(k.nodeType===1){
+          if(!k.hasAttribute('data-rl')){ // created while editing: keep only safe structure
+            var t=k.tagName;
+            if(t==='DIV'||t==='P'){var br=k.ownerDocument.createElement('br');if(k.previousSibling)node.insertBefore(br,k);while(k.firstChild)node.insertBefore(k.firstChild,k);node.removeChild(k);k=next;continue}
+            if(t==='LI'||t==='BR'||t==='B'||t==='STRONG'){while(k.attributes.length)k.removeAttribute(k.attributes[0].name);fix(k);k=next;continue}
+            var f=k.firstChild;while(k.firstChild)node.insertBefore(k.firstChild,k);node.removeChild(k);k=f||next;continue;
+          }
+          k.removeAttribute('data-rl');k.removeAttribute('contenteditable');k.removeAttribute('spellcheck');fix(k);
+        }
+        k=next;}
+    })(c);
+    return c.innerHTML.replace(/ /g,' ').replace(/(<br>)+$/,'');
+  }
+  function count(){return Object.keys(changed).length+Object.keys(uploads).length+(metaChanged()?1:0)}
+  function metaChanged(){return $('#metaTitle').value!==metaOrig.t||$('#metaDesc').value!==metaOrig.d}
+  function refresh(){
+    var n=count();
+    $('#edStatus').innerHTML=n?'<b>'+n+(n===1?' تعديل':n===2?' تعديلان':' تعديلات')+'</b> لم تُنشر بعد':(loaded?'لا توجد تعديلات':'');
+    $('#edSave').disabled=!n||!(STATUS.gh&&STATUS.gh.ok);$('#edReset').disabled=!n;
+    $('#edSave').title=STATUS.gh&&STATUS.gh.ok?'':'اربط اللوحة بـ GitHub من «الإعدادات» أولًا';
+    $('#tCount').textContent=$('#metaTitle').value.length+' حرف';$('#dCount').textContent=$('#metaDesc').value.length+' حرف';
+  }
+  function mark(el){var i=el.getAttribute('data-rl');var h=clean(el);if(h!==orig[i]){changed[i]=el;el.classList.add('rl-changed')}else{delete changed[i];el.classList.remove('rl-changed')}refresh()}
+  var CSS='[data-rl-edit]{outline:2px dashed transparent;outline-offset:3px;border-radius:3px;cursor:text;transition:outline-color .12s}'+
+    '[data-rl-edit]:hover{outline-color:rgba(245,165,36,.75)}[data-rl-edit]:focus{outline:2px solid #F5A524;background:rgba(245,165,36,.06)}'+
+    '.rl-changed{outline:2px solid #F5A524!important}'+
+    'img[data-rl-img]{cursor:pointer;outline:2px dashed transparent;outline-offset:4px;transition:outline-color .12s}img[data-rl-img]:hover{outline-color:rgba(245,165,36,.9)}'+
+    '.wa-float{pointer-events:none;opacity:.35}';
+  function setup(){
+    doc=frame.contentDocument;
+    fileSha=(doc.querySelector('meta[name=rl-file-sha]')||{}).content;
+    orig={};changed={};uploads={};
+    var st=doc.createElement('style');st.textContent=CSS;doc.head.appendChild(st);
+    $$('details',doc).forEach(function(d){d.open=true});
+    walk(doc.body,[]).forEach(function(el){
+      el.setAttribute('contenteditable','true');el.setAttribute('data-rl-edit','');el.setAttribute('spellcheck','false');
+      orig[el.getAttribute('data-rl')]=clean(el);
+    });
+    $$('img',doc).forEach(function(img){if(img.closest('svg'))return;img.setAttribute('data-rl-img','');img.title='انقر لاستبدال الصورة'});
+    doc.addEventListener('click',function(e){
+      var img=e.target.closest&&e.target.closest('img[data-rl-img]');
+      if(img){e.preventDefault();pickImage(img);return}
+      var a=e.target.closest&&e.target.closest('a,summary,button');
+      if(a)e.preventDefault();
+    },true);
+    doc.addEventListener('submit',function(e){e.preventDefault()},true);
+    doc.addEventListener('input',function(e){var el=e.target.closest&&e.target.closest('[data-rl-edit]');if(el)mark(el)});
+    doc.addEventListener('keydown',function(e){
+      var el=e.target.closest&&e.target.closest('[data-rl-edit]');if(!el)return;
+      if(e.key==='Enter'&&el.tagName!=='UL'&&el.tagName!=='OL'){e.preventDefault();doc.execCommand('insertLineBreak')}
+      if(e.key===' '&&(el.tagName==='SUMMARY'||el.tagName==='BUTTON')){e.preventDefault();doc.execCommand('insertText',false,' ')}
+      if((e.ctrlKey||e.metaKey)&&/^[bi]$/i.test(e.key)){e.preventDefault()}
+    });
+    doc.addEventListener('paste',function(e){var el=e.target.closest&&e.target.closest('[data-rl-edit]');if(!el)return;e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text/plain');doc.execCommand('insertText',false,t.replace(/\s*\n\s*/g,el.tagName==='UL'||el.tagName==='OL'?'\n':' '))});
+    doc.addEventListener('drop',function(e){e.preventDefault()},true);
+    var md=doc.querySelector('meta[name=description]');
+    metaOrig={t:doc.title,d:md?md.content:''};$('#metaTitle').value=metaOrig.t;$('#metaDesc').value=metaOrig.d;
+    loaded=true;$('#edLoading').hidden=true;refresh();
+  }
+  function pickImage(img){
+    var inp=document.createElement('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp';
+    inp.onchange=function(){var f=inp.files[0];if(!f)return;
+      var rd=new FileReader();rd.onload=function(){shrink(rd.result,f.type,function(data){
+        if(data.length>2.8e6){toast('الصورة كبيرة جدًا حتى بعد ضغطها. اختر صورة أصغر.','bad');return}
+        img.src=data;img.srcset='';uploads[img.getAttribute('data-rl')]=data;img.classList.add('rl-changed');refresh();
+      })};rd.readAsDataURL(f)};
+    inp.click();
+  }
+  function shrink(data,type,cb){ // keep files light: max 1800px wide
+    var im=new Image();im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,M=1800;if(w<=M&&data.length<1.5e6){cb(data);return}
+      var s=Math.min(1,M/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      cb(c.toDataURL(type==='image/png'?'image/png':'image/jpeg',.86))};im.onerror=function(){toast('تعذّر قراءة الصورة.','bad')};im.src=data;
+  }
+  function load(p){
+    if(p)page=p;loaded=false;$('#edLoading').hidden=false;$('#edLoading').textContent='جارٍ تحميل الصفحة…';refresh();
+    $$('#pageSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.page===page?'true':'false')});
+    if(!(STATUS.gh&&STATUS.gh.ok)){$('#edLoading').innerHTML='<div style="text-align:center;max-width:420px">اربط اللوحة بملفات الموقع أولًا حتى يعمل المحرر.<br><br><button class="btn btn-primary" data-go="settings">الذهاب إلى الإعدادات</button></div>';return}
+    frame.onload=function(){try{if(frame.contentDocument.querySelector('meta[name=rl-file-sha]'))setup();else throw 0}catch(e){var t='';try{t=frame.contentDocument.body.textContent}catch(_){}var j={};try{j=JSON.parse(t)}catch(_){}if(j.error==='auth'){showLogin();return}$('#edLoading').textContent=j.error||'تعذّر تحميل الصفحة. أعد المحاولة.'}};
+    frame.src='/admin/preview?page='+encodeURIComponent(page)+'&t='+Date.now();
+  }
+  function save(){
+    var btn=$('#edSave');busy(btn,true);
+    var edits=Object.keys(changed).map(function(i){return {i:+i,html:clean(changed[i])}});
+    var ups=Object.keys(uploads).map(function(i){return {i:+i,data:uploads[i]}});
+    var body={page:page,fileSha:fileSha,edits:edits,uploads:ups};
+    if(metaChanged()){body.meta={};if($('#metaTitle').value!==metaOrig.t)body.meta.title=$('#metaTitle').value.trim();if($('#metaDesc').value!==metaOrig.d)body.meta.description=$('#metaDesc').value.trim()}
+    api('api/page',body).then(function(j){
+      if(!j.ok){if(j.status===409){confirmBox('تعذّر النشر',j.error,'إعادة تحميل المحرر').then(function(ok){if(ok)load()})}else toast(j.error,'bad');return}
+      toast(j.unchanged?'لا يوجد تغيير فعلي للنشر.':'تم النشر. سيظهر التعديل على rayaloop.com خلال 5 دقائق تقريبًا.','ok');
+      changed={};uploads={};load();loadStatus();
+    }).catch(function(){}).then(function(){busy(btn,false);refresh()});
+  }
+  $('#edSave').addEventListener('click',save);
+  $('#edReset').addEventListener('click',function(){confirmBox('إلغاء كل التعديلات؟','ستعود الصفحة كما هي منشورة الآن.','إلغاء التعديلات',true).then(function(ok){if(ok){changed={};uploads={};load()}})});
+  $('#metaTitle').addEventListener('input',refresh);$('#metaDesc').addEventListener('input',refresh);
+  $$('#devSeg button').forEach(function(b){b.addEventListener('click',function(){$$('#devSeg button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});$('#edStage').classList.toggle('mobile',b.dataset.dev==='mobile')})});
+  window.addEventListener('beforeunload',function(e){if(count()){e.preventDefault();e.returnValue=''}});
+  return {load:function(p){if(p&&p!==page&&count()){confirmBox('لديك تعديلات لم تُنشر','عند فتح صفحة أخرى ستضيع التعديلات الحالية.','فتح الصفحة',true).then(function(ok){if(ok){changed={};uploads={};load(p)}})}else load(p)},dirty:function(){return count()>0},isLoaded:function(){return loaded}};
+})();
+function buildPageSeg(){
+  var seg=$('#pageSeg');if(seg.children.length||!STATUS.pages)return;
+  Object.keys(STATUS.pages).forEach(function(p){var b=document.createElement('button');b.dataset.page=p;b.textContent=p==='index.html'?'العربية':'English';b.title=STATUS.pages[p];b.setAttribute('aria-pressed',p==='index.html');b.onclick=function(){ed.load(p)};seg.appendChild(b)});
+}
+loaders.editor=function(){(STATUS.pages?Promise.resolve():loadStatus()).then(function(){if(!ed.isLoaded()&&!ed.dirty())ed.load()})};
+
+/* ---------------- contact ---------------- */
+var CT={};
+loaders.contact=function(){
+  api('api/contacts').then(function(j){if(!j.ok){toast(j.error,'bad');return}CT=j;var f=$('#contactForm');f.phone.value=j.phone;f.email.value=j.email;
+    var n=0;for(var k in j.counts)n+=j.counts[k];
+    $('#phoneInfo').textContent='الرقم الحالي '+(j.phone||'—')+'. يظهر بصيغه المختلفة (محلي، دولي، واتساب) في ملفات الموقع.';
+    $('#emailInfo').textContent='يظهر في روابط المراسلة ونص التواصل.';
+  }).catch(function(){});
+};
+$('#contactForm').addEventListener('submit',function(e){
+  e.preventDefault();var f=e.target,b=f.querySelector('button');
+  var phone=f.phone.value.replace(/\s/g,''),email=f.email.value.trim();
+  if(phone===CT.phone&&email===CT.email){toast('لم يتغير شيء.');return}
+  confirmBox('نشر بيانات التواصل الجديدة؟',(phone!==CT.phone?'الجوال: '+phone+'\n':'')+(email!==CT.email?'البريد: '+email:''),'نشر').then(function(ok){if(!ok)return;busy(b,true);
+    api('api/contacts',{phone:phone,email:email}).then(function(j){if(!j.ok){toast(j.error,'bad');return}toast(j.unchanged?'لم يتغير شيء.':'تم تحديث بيانات التواصل في '+j.files.length+' ملفات. تظهر خلال 5 دقائق.','ok');loaders.contact();loadStatus()}).catch(function(){}).then(function(){busy(b,false)})});
+});
+function replaceCall(dry){var f=$('#replaceForm');return api('api/replace',{find:f.find.value,replace:f.replace.value,dry:dry})}
+function replaceSummary(r){var n=0,parts=[];r.forEach(function(x){n+=x.count;parts.push((x.path==='index.html'?'العربية':'الإنجليزية')+': '+x.count)});return {n:n,text:n?('وُجدت في '+n+' موضع ('+parts.join('، ')+').'):'لم توجد العبارة في نصوص الموقع.'}}
+$('#replaceCheck').addEventListener('click',function(){var b=this;busy(b,true);replaceCall(true).then(function(j){var i=$('#replaceInfo');i.hidden=false;i.textContent=j.ok?replaceSummary(j.results).text:j.error}).catch(function(){}).then(function(){busy(b,false)})});
+$('#replaceForm').addEventListener('submit',function(e){
+  e.preventDefault();var b=e.target.querySelector('button[type=submit]');busy(b,true);
+  replaceCall(true).then(function(j){busy(b,false);if(!j.ok){toast(j.error,'bad');return}var s=replaceSummary(j.results);if(!s.n){toast(s.text);return}
+    return confirmBox('استبدال ونشر؟',s.text,'استبدال ونشر').then(function(ok){if(!ok)return;busy(b,true);return replaceCall(false).then(function(j){if(!j.ok){toast(j.error,'bad');return}toast('تم الاستبدال والنشر.','ok');$('#replaceInfo').hidden=true;e.target.reset();loadStatus()})})
+  }).catch(function(){}).then(function(){busy(b,false)});
+});
+
+/* ---------------- leads ---------------- */
+var LEADS=[],leadFilter='all';
+var ST={new:'جديد',contacted:'تم التواصل',won:'تم التعاقد',closed:'مغلق'};
+function loadLeadsCount(){return api('api/leads').then(function(j){if(!j.ok)return;LEADS=j.items||[];var n=LEADS.filter(function(x){return x.status==='new'}).length;
+  $('#leadBadge').hidden=!n;$('#leadBadge').textContent=n;$('#kLeads').textContent=LEADS.length;$('#kLeadsNew').textContent=n?n+' جديد لم تتم متابعته':'لا توجد طلبات جديدة';renderLeads()}).catch(function(){})}
+loaders.leads=loadLeadsCount;
+(function(){var seg=$('#leadSeg');[['all','الكل']].concat(Object.keys(ST).map(function(k){return [k,ST[k]]})).forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.dataset.f=x[0];b.setAttribute('aria-pressed',x[0]==='all');b.onclick=function(){leadFilter=x[0];$$('button',seg).forEach(function(y){y.setAttribute('aria-pressed',y===b)});renderLeads()};seg.appendChild(b)})})();
+$('#leadQ').addEventListener('input',function(){renderLeads()});
+function waNum(p){var d=String(p||'').replace(/\D/g,'');if(/^05\d{8}$/.test(d))return '966'+d.slice(1);if(/^5\d{8}$/.test(d))return '966'+d;return d}
+function renderLeads(){
+  var q=$('#leadQ').value.trim(),box=$('#leadList');
+  var items=LEADS.filter(function(x){return (leadFilter==='all'||x.status===leadFilter)&&(!q||[x.name,x.org,x.phone,x.email,x.service,x.message].join(' ').indexOf(q)>-1)});
+  if(!items.length){box.innerHTML='<div class="card empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg><div>'+(LEADS.length?'لا توجد طلبات بهذا التصنيف.':'لا توجد طلبات بعد. ستظهر هنا طلبات نموذج «اطلب خدمة» و«راسلنا» من الموقع، وتصلك نسخة منها على البريد كالمعتاد.')+'</div></div>';return}
+  box.innerHTML=items.map(function(x){
+    var wa=x.phone?'<a class="btn btn-light sm" target="_blank" rel="noopener" href="https://wa.me/'+waNum(x.phone)+'">واتساب</a><a class="btn btn-light sm" href="tel:'+esc(x.phone)+'">اتصال</a>':'';
+    var em=x.email?'<a class="btn btn-light sm" href="mailto:'+esc(x.email)+'">بريد</a>':'';
+    return '<article class="card lead" data-k="'+esc(x.key)+'"><div>'+
+      '<div class="who"><h4>'+esc(x.name)+'</h4><span class="pill '+esc(x.status)+'">'+esc(ST[x.status]||x.status)+'</span><span class="pill">'+(x.type==='contact'?'رسالة':'طلب خدمة')+'</span></div>'+
+      '<div style="color:var(--muted);font-size:13px">'+esc(when(x.at))+(x.lang==='en'?' · من الصفحة الإنجليزية':'')+'</div>'+
+      '<dl>'+(x.org?'<dt>الجهة</dt><dd>'+esc(x.org)+'</dd>':'')+(x.service?'<dt>الخدمة</dt><dd>'+esc(x.service)+'</dd>':'')+(x.phone?'<dt>الجوال</dt><dd dir="ltr" style="text-align:right">'+esc(x.phone)+'</dd>':'')+(x.email?'<dt>البريد</dt><dd dir="ltr" style="text-align:right">'+esc(x.email)+'</dd>':'')+'</dl>'+
+      (x.message?'<div class="msgtxt">'+esc(x.message)+'</div>':'')+
+      '</div><aside><label class="field" style="margin:0"><span>الحالة</span><select class="input" data-st>'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===x.status?' selected':'')+'>'+ST[k]+'</option>'}).join('')+'</select></label>'+
+      '<label class="field" style="margin:0"><span>ملاحظات داخلية</span><textarea class="input" data-note rows="3" placeholder="مثال: تم الاتصال، موعد الأحد">'+esc(x.note)+'</textarea></label>'+
+      '<div class="quick">'+wa+em+'<button class="btn btn-danger sm" data-del style="margin-inline-start:auto">حذف</button></div></aside></article>';
+  }).join('');
+}
+$('#leadList').addEventListener('change',function(e){var c=e.target.closest('[data-k]');if(!c||!e.target.matches('[data-st]'))return;api('api/leads',{key:c.dataset.k,status:e.target.value}).then(function(j){if(j.ok){toast('تم تحديث الحالة.','ok');var x=LEADS.filter(function(l){return l.key===c.dataset.k})[0];if(x)x.status=e.target.value;loadLeadsCount()}else toast(j.error,'bad')}).catch(function(){})});
+$('#leadList').addEventListener('focusout',function(e){var c=e.target.closest('[data-k]');if(!c||!e.target.matches('[data-note]'))return;var x=LEADS.filter(function(l){return l.key===c.dataset.k})[0];if(x&&x.note===e.target.value)return;api('api/leads',{key:c.dataset.k,note:e.target.value}).then(function(j){if(j.ok){if(x)x.note=e.target.value;toast('حُفظت الملاحظة.','ok')}}).catch(function(){})});
+$('#leadList').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var c=b.closest('[data-k]');confirmBox('حذف هذا الطلب؟','لا يمكن التراجع عن الحذف. نسخة البريد تبقى في صندوقك.','حذف',true).then(function(ok){if(ok)api('api/leads',{key:c.dataset.k,remove:true}).then(function(){toast('تم الحذف.');loadLeadsCount()})})});
+$('#leadsCsv').addEventListener('click',function(){
+  var cols=[['at','التاريخ'],['type','النوع'],['status','الحالة'],['name','الاسم'],['org','الجهة'],['phone','الجوال'],['email','البريد'],['service','الخدمة'],['message','الرسالة'],['note','ملاحظات']];
+  var rows=[cols.map(function(c){return c[1]})].concat(LEADS.map(function(x){return cols.map(function(c){var v=c[0]==='at'?when(x.at):c[0]==='status'?(ST[x.status]||x.status):c[0]==='type'?(x.type==='contact'?'رسالة':'طلب خدمة'):(x[c[0]]||'');return v})}));
+  var csv='﻿'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='طلبات-رايا-لوب.csv';a.click();
+});
+
+/* ---------------- history ---------------- */
+loaders.history=function(){
+  var ul=$('#histList');ul.innerHTML='<li><span class="t"><span>جارٍ التحميل…</span></span></li>';
+  api('api/history').then(function(j){if(!j.ok){ul.innerHTML='<li><span class="t"><span>'+esc(j.error)+'</span></span></li>';return}
+    ul.innerHTML=j.items.map(function(x,i){return '<li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(x.panel?'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>':'<circle cx="12" cy="12" r="4"/><path d="M1.05 12H7M17 12h5.95"/>')+'</svg></span>'+
+      '<span class="t"><b title="'+esc(x.msg)+'">'+esc(x.msg)+'</b><span>'+esc(when(x.date))+' · '+esc(ago(x.date))+(x.panel?' · <span class="pill panel">من اللوحة</span>':'')+(i===0?' · <span class="pill won">النسخة الحالية</span>':'')+'</span></span>'+
+      '<a class="btn btn-ghost sm" href="'+esc(x.url)+'" target="_blank" rel="noopener">التفاصيل</a>'+(i?'<button class="btn btn-light sm" data-restore="'+esc(x.sha)+'">استعادة</button>':'')+'</li>'}).join('');
+  }).catch(function(){});
+};
+$('#histReload').addEventListener('click',function(){loaders.history()});
+$('#histList').addEventListener('click',function(e){var b=e.target.closest('[data-restore]');if(!b)return;
+  confirmBox('استعادة هذه النسخة؟','ستعود الصفحة الرئيسية والإنجليزية ونموذج الطلب كما كانت بعد هذا التعديل، وتظهر للزوار خلال 5 دقائق.','استعادة').then(function(ok){if(!ok)return;busy(b,true);
+    api('api/restore',{sha:b.dataset.restore}).then(function(j){if(!j.ok){toast(j.error,'bad');return}toast(j.unchanged?'هذه النسخة مطابقة للحالية.':'تمت الاستعادة.','ok');loaders.history();loadStatus()}).catch(function(){}).then(function(){busy(b,false)})})});
+
+/* ---------------- settings ---------------- */
+$('#pwForm').addEventListener('submit',function(e){e.preventDefault();var f=e.target,b=f.querySelector('button');busy(b,true);
+  api('api/password',{current:f.current.value,next:f.next.value}).then(function(j){if(!j.ok){toast(j.error,'bad');return}f.reset();toast('تم تغيير كلمة المرور.','ok')}).catch(function(){}).then(function(){busy(b,false)})});
+loaders.settings=function(){loadStatus()};
+
+/* ---------------- boot ---------------- */
+function start(){
+  api('api/status').then(function(){
+    $('#login').hidden=true;$('#app').hidden=false;
+    var v=(location.hash||'').slice(1);if(!loaders[v])v='home';
+    loadStatus().then(function(){show(v)});loadLeadsCount();
+  }).catch(function(){});
+}
+start();
+})();
+</script>
+</body>
+</html>
