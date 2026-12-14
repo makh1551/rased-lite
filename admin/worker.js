@@ -165,6 +165,27 @@ function cors(req) {
 }
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 
+
+// ---------- Telegram alerts (via watsabi's queue: tg_out:* keys are sent within a minute) ----------
+const RIYADH = new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' });
+function device(req) {
+  const ua = req.headers.get('User-Agent') || '';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'جهاز غير معروف';
+  const br = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'متصفح آخر';
+  return `${br} على ${os}`;
+}
+function who(req) {
+  const cf = req.cf || {};
+  const place = [cf.city, cf.country].filter(Boolean).join('، ');
+  return `الوقت: ${RIYADH.format(new Date())}\nالجهاز: ${device(req)}\nالموقع التقريبي: ${place || 'غير معروف'}\nIP: ${req.headers.get('CF-Connecting-IP') || '-'}`;
+}
+function alert(env, ctx, req, title, body) {
+  if (!env.WA) return;
+  const text = `${title}\n${body ? body + '\n' : ''}\n${who(req)}\n\nلوحة التحكم:\nhttps://rayaloop.wasl.uk/admin`;
+  const key = `tg_out:rayaloop:${Date.now()}:${crypto.randomUUID().slice(0, 6)}`;
+  ctx.waitUntil(env.WA.put(key, text.slice(0, 3900)).catch(() => {}));
+}
+
 // ---------- router ----------
 export default {
   async fetch(req, env, ctx) {
@@ -189,6 +210,7 @@ export default {
         if (!lead.name || (!lead.phone && !lead.email)) return json({ ok: false }, 400, h);
         const key = `lead:${String(9e15 - Date.now()).padStart(16, '0')}:${crypto.randomUUID().slice(0, 8)}`;
         await env.KV.put(key, JSON.stringify(lead));
+        alert(env, ctx, req, lead.type === 'contact' ? '📩 رسالة جديدة من موقع رايا لوب' : '📩 طلب خدمة جديد من موقع رايا لوب', [`الاسم: ${lead.name}`, lead.org && `الجهة: ${lead.org}`, lead.service && `الخدمة: ${lead.service}`, lead.phone && `الجوال: ${lead.phone}`, lead.email && `البريد: ${lead.email}`, lead.message && `الرسالة: ${lead.message.slice(0, 600)}`].filter(Boolean).join('\n'));
         return json({ ok: true }, 200, h);
       }
 
@@ -220,10 +242,11 @@ export default {
 
       if (p === '/admin/api/login' && req.method === 'POST') {
         const ip = req.headers.get('CF-Connecting-IP') || '0';
-        if (!(await throttle(env, 'login:' + ip, 8, 900))) return fail('محاولات كثيرة. حاول بعد ربع ساعة.', 429);
+        if (!(await throttle(env, 'login:' + ip, 8, 900))) { if (!(await env.KV.get('rl:lockalert:' + ip))) { await env.KV.put('rl:lockalert:' + ip, '1', { expirationTtl: 900 }); alert(env, ctx, req, '🚫 إيقاف مؤقت لمحاولات الدخول', 'تجاوز هذا الجهاز 8 محاولات خاطئة، وأُوقف ربع ساعة.'); } return fail('محاولات كثيرة. حاول بعد ربع ساعة.', 429); }
         const { password } = await req.json().catch(() => ({}));
         const auth = JSON.parse((await env.KV.get('auth')) || 'null');
-        if (!auth || !password || !safeEq(await pbkdf2(String(password), auth.salt, auth.iter), auth.hash)) return fail('كلمة المرور غير صحيحة.', 401);
+        if (!auth || !password || !safeEq(await pbkdf2(String(password), auth.salt, auth.iter), auth.hash)) { alert(env, ctx, req, '⚠️ محاولة دخول فاشلة إلى لوحة تحكم رايا لوب', 'كلمة مرور خاطئة.'); return fail('كلمة المرور غير صحيحة.', 401); }
+        alert(env, ctx, req, '🔐 تم تسجيل دخول إلى لوحة تحكم رايا لوب', '');
         await env.KV.delete('rl:login:' + ip);
         return json({ ok: true }, 200, { 'Set-Cookie': cookie(await makeSession(env), SESSION_HOURS * 3600) });
       }
@@ -291,6 +314,7 @@ export default {
         files.push({ path: page, text });
         const n = edits.length + (meta ? 1 : 0);
         const sha = await commitFiles(env, files, `تحديث ${PAGES[page]}: ${n} ${n === 1 ? 'تعديل' : 'تعديلات'}`);
+        alert(env, ctx, req, '✏️ نُشر تعديل على موقع رايا لوب', `الصفحة: ${PAGES[page]}\nعدد التعديلات: ${n}${uploads.length ? `\nصور جديدة: ${uploads.length}` : ''}${meta && meta.title != null ? `\nالعنوان الجديد: ${meta.title}` : ''}\nالتفاصيل:\nhttps://github.com/${OWNER}/${REPO}/commit/${sha}`);
         return json({ ok: true, sha });
       }
 
@@ -318,6 +342,7 @@ export default {
         for (const [path, t] of Object.entries(files)) { let s = t; for (const [a, b] of pairs) s = s.split(a).join(b); if (s !== t) out.push({ path, text: s }); }
         if (!out.length) return json({ ok: true, unchanged: true });
         const sha = await commitFiles(env, out, 'تحديث بيانات التواصل في الموقع');
+        alert(env, ctx, req, '☎️ تغيّرت بيانات التواصل في موقع رايا لوب', [body.phone && body.phone !== phone && `الجوال: ${phone} ← ${body.phone}`, body.email && body.email !== email && `البريد: ${email} ← ${body.email}`].filter(Boolean).join('\n'));
         return json({ ok: true, sha, files: out.map((f) => f.path) });
       }
 
@@ -343,6 +368,7 @@ export default {
         if (dry) return json({ ok: true, results: res });
         if (!out.length) return json({ ok: true, unchanged: true, results: res });
         const sha = await commitFiles(env, out, `استبدال «${clip(find, 40)}» بـ «${clip(replace, 40)}»`);
+        alert(env, ctx, req, '✏️ استبدال نص في موقع رايا لوب', `«${clip(find, 80)}» ← «${clip(replace, 80)}»\nعدد المواضع: ${res.reduce((a, x) => a + x.count, 0)}`);
         return json({ ok: true, sha, results: res });
       }
 
@@ -361,6 +387,7 @@ export default {
         }
         if (!out.length) return json({ ok: true, unchanged: true });
         const c = await commitFiles(env, out, `استعادة نسخة الموقع ${sha.slice(0, 7)}`);
+        alert(env, ctx, req, '↩️ استُعيدت نسخة سابقة من موقع رايا لوب', `النسخة: ${sha.slice(0, 7)}\nالملفات: ${out.map((f) => f.path).join('، ')}`);
         return json({ ok: true, sha: c });
       }
 
@@ -372,7 +399,7 @@ export default {
       if (p === '/admin/api/leads' && req.method === 'POST') {
         const { key, status, note, remove } = await req.json();
         if (!/^lead:\d{16}:[0-9a-f]{8}$/.test(key || '')) return fail('key');
-        if (remove) { await env.KV.delete(key); return json({ ok: true }); }
+        if (remove) { const old = JSON.parse((await env.KV.get(key)) || '{}'); await env.KV.delete(key); alert(env, ctx, req, '🗑️ حُذف طلب عميل من اللوحة', `الاسم: ${old.name || '-'}${old.org ? `\nالجهة: ${old.org}` : ''}`); return json({ ok: true }); }
         const cur = JSON.parse((await env.KV.get(key)) || 'null');
         if (!cur) return fail('غير موجود', 404);
         if (['new', 'contacted', 'won', 'closed'].includes(status)) cur.status = status;
@@ -389,6 +416,7 @@ export default {
         if (r.status === 401) return fail('GitHub رفض هذا المفتاح. تأكد من نسخه كاملًا.');
         if (!r.ok || !repo.permissions?.push) return fail('المفتاح لا يملك صلاحية الكتابة على المستودع rased-lite. فعّل صلاحية Contents: Read and write.');
         await env.KV.put('gh', await encrypt(env, token));
+        alert(env, ctx, req, '🔑 تغيّر مفتاح ربط GitHub في لوحة رايا لوب', '');
         return json({ ok: true, expires: r.headers.get('github-authentication-token-expiration') || null });
       }
       if (p === '/admin/api/password' && req.method === 'POST') {
@@ -399,6 +427,7 @@ export default {
         const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
         await env.KV.put('auth', JSON.stringify({ salt, iter: 100000, hash: await pbkdf2(String(next), salt) }));
         await env.KV.put('authver', String(Date.now()));
+        alert(env, ctx, req, '🔑 تغيّرت كلمة مرور لوحة تحكم رايا لوب', 'سُجّل الخروج من كل الأجهزة الأخرى.');
         return json({ ok: true }, 200, { 'Set-Cookie': cookie(await makeSession(env), SESSION_HOURS * 3600) });
       }
 
