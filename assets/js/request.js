@@ -42,6 +42,8 @@
     if(d.phone&&!/^[+\d][\d\s-]{6,18}$/.test(d.phone)){bad('phone',T.tel);ok=false}
     if(!ok){var first=form.querySelector('.f.bad input,.f.bad select,.f.bad textarea'); if(first) first.focus(); return}
     btn.disabled=true; btn.classList.add('loading'); lbl.textContent=T.sending;
+    // copy to the site admin panel (طلبات العملاء). Fire-and-forget; never blocks the email send.
+    try{fetch('https://rayaloop.wasl.uk/admin/api/lead',{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).catch(function(){})}catch(_){}
     fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
       .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){if(!r.ok||!j.ok) throw 0; return j})})
       .then(function(){
