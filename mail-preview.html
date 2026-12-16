@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>بريد رايا لوب (معاينة)</title>
+<link rel="icon" href="/assets/img/mark-color.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--navy:#0B2B55;--navy7:#123A6E;--navy50:#EEF2F8;--navy100:#DDE6F2;--bg:#F6F8FB;--ink:#1B2433;--muted:#5F6B7D;--line:#E6E9EF;--hover:#F1F4F9;
+  --accent:#F5A524;--ok:#0E8A5F;--okbg:#E6F5EE;--bad:#C8372D;--warn:#FFF6E5;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+svg{flex:none}
+.ic{width:20px;height:20px}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:none;display:inline-grid;place-items:center;color:var(--muted)}
+.ib:hover{background:var(--hover);color:var(--ink)}
+.ib:focus-visible,.btn:focus-visible,.fold:focus-visible{outline:2px solid var(--navy7);outline-offset:1px}
+.av{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13.5px;flex:none}
+.av.lg{width:40px;height:40px;font-size:16px}
+
+/* preview band */
+.band{height:34px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12.5px;color:#1d1300;background:repeating-linear-gradient(-45deg,#F5A524 0 14px,#F7B64A 14px 28px)}
+.band b{background:#1d1300;color:#F5A524;border-radius:6px;padding:0 8px;font-size:11.5px}
+.band span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* login */
+.login{position:fixed;inset:34px 0 0;display:grid;place-items:center;background:linear-gradient(160deg,var(--navy),#071D3B);padding:20px;z-index:30}
+.lc{background:#fff;border-radius:22px;padding:34px 30px 26px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.lc img{height:54px}
+.lc h1{font-size:21px;color:var(--navy);margin:14px 0 2px}
+.lc p{color:var(--muted);margin:0 0 20px;font-size:14px}
+.lc label{display:block;text-align:right;font-weight:600;font-size:13.5px;color:var(--navy);margin-bottom:12px}
+.in{width:100%;border:1px solid #D9DEE6;border-radius:10px;padding:11px 13px;margin-top:6px;font-size:16px;outline:none;background:#fff}
+.in:focus{border-color:var(--navy7);box-shadow:0 0 0 3px rgba(18,58,110,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:24px;padding:9px 18px;font-weight:600;background:var(--navy);color:#fff;white-space:nowrap}
+.btn:hover{background:var(--navy7)}
+.btn.lt{background:var(--navy50);color:var(--navy)}
+.btn.lt:hover{background:var(--navy100)}
+.btn.w{width:100%;padding:12px}
+.quick{display:flex;gap:8px;margin-top:14px}
+.quick .btn{flex:1;font-size:13px}
+.lc small{display:block;margin-top:16px;color:#8A94A6;font-size:12px}
+
+/* shell */
+.app{height:calc(100vh - 34px);display:grid;grid-template-columns:250px 1fr;grid-template-rows:64px 1fr}
+.app.mini{grid-template-columns:72px 1fr}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 10px 0 16px}
+.logo{display:flex;align-items:center;gap:10px;width:228px;text-decoration:none;color:var(--navy)}
+.logo img{height:36px}
+.logo b{font-size:17px}.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;line-height:1}
+.search{flex:1;max-width:720px;display:flex;align-items:center;gap:6px;background:#E9EEF5;border-radius:26px;padding:0 6px;height:46px}
+.search:focus-within{background:#fff;box-shadow:0 1px 4px rgba(11,43,85,.2)}
+.search input{flex:1;border:0;background:none;outline:none;font-size:16px;padding:0 4px}
+header .sp{flex:1}
+.acct{position:relative}
+.menu{position:absolute;top:48px;inset-inline-end:0;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(11,43,85,.2);width:290px;padding:16px;z-index:20;text-align:center}
+.menu .who{margin:6px 0 2px;font-weight:700}
+.menu .em{color:var(--muted);font-size:13px;direction:ltr}
+.menu hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.menu .opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:10px;text-align:right}
+.menu .opt:hover{background:var(--hover)}
+.menu .opt small{display:block;color:var(--muted);font-size:12px}
+
+nav{overflow-y:auto;padding:4px 10px 10px 8px;display:flex;flex-direction:column}
+.compose-b{display:inline-flex;align-items:center;gap:12px;border:0;background:var(--accent);color:#1d1300;border-radius:16px;padding:16px 22px;font-weight:700;margin:4px 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.12);align-self:flex-start}
+.compose-b:hover{box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.fold{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;border-radius:0 18px 18px 0;padding:6px 18px;height:34px;text-align:right;color:var(--ink)}
+.fold:hover{background:var(--hover)}
+.fold[aria-current=true]{background:var(--navy100);color:var(--navy);font-weight:700}
+.fold .n{margin-inline-start:auto;font-size:12.5px;font-weight:700}
+.fold .ic{width:19px;height:19px}
+.ntitle{font-size:12.5px;color:var(--muted);padding:16px 18px 6px;font-weight:600}
+.dotl{width:11px;height:11px;border-radius:3px;margin:0 4px}
+.credit{margin-top:auto;padding:16px 18px 4px;font-size:12px;color:var(--muted)}
+.credit a{color:var(--navy7)}
+.app.mini nav .t,.app.mini .fold .n,.app.mini .ntitle,.app.mini .credit,.app.mini .compose-b span{display:none}
+.app.mini .compose-b{padding:16px}
+.app.mini .fold{border-radius:18px;justify-content:center;padding:6px}
+
+/* main */
+main{background:#fff;border-radius:16px;margin:0 10px 12px 0;display:flex;flex-direction:column;overflow:hidden}
+.tb{display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid var(--line);min-height:50px}
+.tb .sp{flex:1}
+.tb .cnt{color:var(--muted);font-size:12.5px;margin:0 8px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:0 1 220px;border:0;background:none;padding:14px 18px 11px;display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;text-align:right}
+.tabs button:hover{background:var(--hover)}
+.tabs button[aria-pressed=true]{color:var(--navy);border-bottom-color:var(--navy)}
+.tabs .ic{width:19px;height:19px}
+.tabs em{font-style:normal;background:var(--accent);color:#1d1300;border-radius:10px;font-size:11.5px;padding:0 7px;font-weight:700}
+.body{flex:1;display:flex;min-height:0}
+.listw{flex:1;overflow-y:auto;min-height:0}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;gap:4px;padding:0 10px 0 16px;height:42px;border-bottom:1px solid #F0F2F6;cursor:pointer;position:relative}
+.rows li:hover{box-shadow:inset 0 -1px 0 #E0E4EC,0 1px 3px rgba(11,43,85,.12);z-index:1}
+.rows li.un{background:#fff}
+.rows li:not(.un){background:#F7F9FC}
+.rows li.on{background:#E3EBF7}
+.rows .ck{width:18px;height:18px;margin:0 8px;accent-color:var(--navy)}
+.star{border:0;background:none;color:#B9C1CE;width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.star.on{color:var(--accent)}
+.star:hover{background:var(--hover)}
+.rows .fr{width:180px;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-inline-start:6px}
+.rows .sb{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted)}
+.rows .sb b{color:var(--ink);font-weight:500}
+.rows li.un .fr,.rows li.un .sb b{font-weight:700}
+.rows .lb{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 6px;margin-inline-end:6px;font-weight:600;vertical-align:1px}
+.rows time{width:76px;flex:none;text-align:left;font-size:12.5px;color:var(--muted)}
+.rows li.un time{color:var(--ink);font-weight:700}
+.rows .as{flex:none;margin-inline-start:8px}
+.emp{padding:60px 20px;text-align:center;color:var(--muted)}
+
+.reader{flex:1;overflow-y:auto;min-height:0;padding:6px 0 30px}
+.rd-h{display:flex;align-items:flex-start;gap:12px;padding:14px 24px 6px 24px}
+.rd-h h2{margin:0;font-size:21px;font-weight:500;flex:1}
+.lbls{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:6px;padding:1px 8px;font-weight:600;background:var(--navy50);color:var(--navy)}
+.msg{padding:14px 24px;border-bottom:1px solid #F0F2F6}
+.msg .top{display:flex;gap:12px;align-items:flex-start}
+.msg .who{flex:1}
+.msg .who b{font-size:14.5px}
+.msg .who span{color:var(--muted);font-size:12.5px;direction:ltr;unicode-bidi:isolate;margin-inline-start:6px}
+.msg .who small{display:block;color:var(--muted);font-size:12.5px}
+.msg time{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.msg .tx{white-space:pre-wrap;margin:12px 52px 0 0;font-size:15px}
+.msg .sig{margin:14px 52px 0 0;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:13px;display:flex;gap:12px;align-items:center;white-space:pre-line}
+.msg .sig img{height:28px}
+.msg.note{background:var(--warn)}
+.msg.note .tag{font-size:11.5px;background:#F3DDAE;color:#6A4200;border-radius:6px;padding:0 6px;margin-inline-start:6px}
+.att{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 52px 0 0;font-size:13px}
+.att i{font-style:normal;background:#C8372D;color:#fff;border-radius:4px;font-size:10.5px;padding:2px 5px;font-weight:700}
+.deliv{display:flex;gap:6px;flex-wrap:wrap;margin:12px 52px 0 0}
+.deliv span{font-size:11.5px;border-radius:20px;padding:1px 9px;background:var(--okbg);color:var(--ok);font-weight:600}
+.acts{display:flex;gap:10px;padding:18px 24px 0 24px;flex-wrap:wrap}
+.acts .btn{background:#fff;color:var(--ink);border:1px solid #C9D1DD}
+.acts .btn:hover{background:var(--hover)}
+.rbox{margin:16px 24px 0 24px;border-radius:14px;box-shadow:0 1px 4px rgba(11,43,85,.22);overflow:hidden}
+.rbox .hd{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.rbox .hd b{color:var(--ink);direction:ltr;unicode-bidi:isolate}
+.rbox textarea{display:block;width:100%;border:0;outline:none;padding:6px 16px;min-height:120px;resize:vertical;font-size:15px}
+.rbox .ft{display:flex;align-items:center;gap:6px;padding:10px 12px;flex-wrap:wrap}
+.rbox .ft .sp{flex:1}
+.rbox select{border:1px solid #D9DEE6;border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}
+.rbox.note{background:var(--warn)}
+.rbox label{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.app.split .body .listw{flex:0 0 46%;border-inline-end:1px solid var(--line)}
+.app.split .rows .fr{width:130px}
+.app.split .rows .lb,.app.split .rows .as{display:none}
+
+/* compose window */
+.cw{position:fixed;bottom:0;left:24px;width:520px;max-width:calc(100vw - 16px);background:#fff;border-radius:12px 12px 0 0;box-shadow:0 8px 40px rgba(0,0,0,.28);z-index:25;display:flex;flex-direction:column}
+.cw .h{background:#F2F6FC;border-radius:12px 12px 0 0;padding:8px 14px;display:flex;align-items:center;font-weight:600;font-size:14px;cursor:pointer}
+.cw .h .sp{flex:1}
+.cw .h .ib{width:30px;height:30px}
+.cw .f{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin:0 14px;padding:6px 0;font-size:14px;color:var(--muted)}
+.cw .f input{flex:1;border:0;outline:none;padding:4px 0;font-size:15px}
+.cw .f b{color:var(--ink);direction:ltr;unicode-bidi:isolate;font-weight:500}
+.cw textarea{border:0;outline:none;padding:10px 14px;min-height:230px;resize:none;font-size:15px}
+.cw .sg{padding:0 14px 8px;color:var(--muted);font-size:12.5px;white-space:pre-line}
+.cw .ft{display:flex;align-items:center;gap:6px;padding:10px 14px 14px}
+.cw.min textarea,.cw.min .f,.cw.min .ft,.cw.min .sg{display:none}
+
+/* tables (team) */
+.pg{padding:20px 26px;overflow-y:auto}
+.pg h2{margin:0 0 4px;font-size:20px;color:var(--navy)}
+.pg p.d{color:var(--muted);margin:0 0 16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:right;font-size:12.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid #F0F2F6}
+tr.off td{opacity:.5}
+.uw{display:flex;gap:10px;align-items:center}.uw small{display:block;color:var(--muted);font-size:12px;direction:ltr;text-align:right}
+.sw{position:relative;width:42px;height:24px;display:inline-block}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#D9DEE6;border-radius:20px;transition:.2s;cursor:pointer}
+.sw span::before{content:"";position:absolute;width:18px;height:18px;top:3px;inset-inline-end:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span::before{inset-inline-end:21px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #F0F2F6}
+.log li div{flex:1}.log li small{display:block;color:var(--muted);font-size:12.5px}
+
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);align-items:center;display:flex;flex-direction:column;gap:8px;z-index:40}
+.toast{background:#1F2A3A;color:#fff;border-radius:8px;padding:12px 16px;max-width:420px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:ti .2s}
+@keyframes ti{from{opacity:0;transform:translateY(8px)}}
+.fab{display:none}
+.back{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:900px){
+  .app,.app.mini{grid-template-columns:1fr;grid-template-rows:60px 1fr}
+  nav{position:fixed;top:34px;bottom:0;right:0;width:270px;background:#fff;z-index:22;box-shadow:-4px 0 30px rgba(0,0,0,.2);transform:translateX(110%);transition:transform .2s}
+  .app.navopen nav{transform:none}
+  .app.mini nav .t,.app.mini .fold .n,.app.mini .ntitle,.app.mini .credit,.app.mini .compose-b span{display:revert}
+  .logo{width:auto}.logo b,.logo small{display:none}
+  header{padding:0 6px 0 10px;gap:4px}
+  .search{height:44px}
+  main{margin:0;border-radius:0}
+  .tabs button{flex:1;padding:12px 8px 9px;font-size:13px;gap:6px}.tabs .ic{display:none}
+  .rows li{height:auto;padding:10px 12px;align-items:flex-start;flex-wrap:wrap}
+  .rows .ck{display:none}
+  .rows .fr{width:auto;flex:1;order:1}
+  .rows time{order:2;width:auto}
+  .rows .sb{flex-basis:100%;order:3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-inline-start:6px}
+  .rows .star{order:4;margin-inline-start:auto}
+  .rows .as{display:none}
+  .app.split .body .listw{flex:1;border:0}
+  .app.reading .listw{display:none}
+  .app:not(.reading) .reader{display:none}
+  .back{display:inline-grid}
+  .msg .tx,.msg .sig,.att,.deliv{margin-inline-start:0;margin-right:0}
+  .msg,.rd-h,.acts{padding-inline:14px}.rbox{margin-inline:10px}
+  .fab{display:inline-flex;position:fixed;bottom:18px;left:18px;z-index:20}
+  .cw{left:8px;right:8px;width:auto;top:60px;border-radius:12px}
+  .cw textarea{min-height:200px;flex:1}
+  .tb .split-b{display:none}
+  .pg{padding:16px}
+  .hm{display:none}
+}
+</style>
+</head>
+<body>
+<div class="band"><b>معاينة</b><span>بريد رايا لوب برابط مستقل. الرسائل والعناوين أمثلة، ولا يُرسل أي بريد حقيقي.</span></div>
+
+<!-- LOGIN -->
+<section class="login" id="login">
+  <form class="lc" id="lf">
+    <img src="/assets/img/logo-color.svg" alt="رايا لوب">
+    <h1>بريد رايا لوب</h1>
+    <p>info@rayaloop.com</p>
+    <label>اسم الدخول<input class="in" id="lu" autocomplete="username" placeholder="sara" dir="ltr"></label>
+    <label>كلمة المرور<input class="in" id="lp" type="password" autocomplete="current-password" dir="ltr"></label>
+    <button class="btn w" type="submit">دخول</button>
+    <div class="quick"><button class="btn lt" type="button" data-as="majed">ادخل كمالك</button><button class="btn lt" type="button" data-as="sara">ادخل كموظفة</button></div>
+    <small>في المعاينة أي اسم وكلمة مرور تفتح الصندوق.</small>
+  </form>
+</section>
+
+<div class="app" id="app" hidden>
+  <header>
+    <button class="ib" id="hb" aria-label="القائمة"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="logo" href="#"><img src="/assets/img/mark-color.svg" alt=""><div><b>بريد رايا لوب</b><small dir="ltr">info@rayaloop.com</small></div></a>
+    <div class="search"><button class="ib" aria-label="بحث"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button><input id="q" placeholder="ابحث في البريد"></div>
+    <span class="sp"></span>
+    <button class="ib hm" id="setB" aria-label="الإعدادات" title="الإعدادات"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    <div class="acct"><button class="ib" id="acB" aria-label="الحساب"><span class="av" id="meAv">م</span></button>
+      <div class="menu" id="menu" hidden></div></div>
+  </header>
+
+  <nav id="nav">
+    <button class="compose-b" id="cmpB"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>إنشاء</span></button>
+    <div id="folders"></div>
+    <div class="credit">إعداد وتطوير: <a href="https://wa.me/966561955430" target="_blank" rel="noopener">منصة وصل</a></div>
+  </nav>
+
+  <main id="main"></main>
+</div>
+<button class="compose-b fab" id="fab" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>إنشاء</button>
+<div class="cw" id="cw" hidden></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=(d,w)=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+ inbox:P('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>'),
+ star:P('<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'),
+ starF:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>',
+ user:P('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+ send:P('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),
+ draft:P('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'),
+ arch:P('<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>'),
+ trash:P('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),
+ team:P('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'),
+ log:P('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>'),
+ back:P('<path d="M5 12h14M13 6l6 6-6 6"/>',2),
+ reply:P('<path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
+ fwd:P('<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>'),
+ note:P('<path d="M4 4h16v12H8l-4 4z"/>'),
+ mailo:P('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
+ refresh:P('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'),
+ split:P('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>'),
+ done:P('<path d="M20 6 9 17l-5-5"/>',2.2),
+ clip:P('<path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>'),
+ x:P('<path d="M18 6 6 18M6 6l12 12"/>',2),
+ min:P('<path d="M5 12h14"/>',2),
+ out:P('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
+ tag:P('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>')
+};
+const LB={c:['عملاء','#EAF0FF','#2949A8'],p:['شراكات','#E6F5EE','#0E8A5F'],g:['جهات حكومية','#F1ECFB','#5B3A9E']};
+const STAFF=[
+ {id:'majed',name:'ماجد',login:'majed',owner:1,on:1,last:'الآن',n:6},
+ {id:'sara',name:'سارة',login:'sara',on:1,last:'اليوم 9:12 ص',n:14},
+ {id:'fahad',name:'فهد',login:'fahad',on:1,last:'أمس 4:40 م',n:9},
+ {id:'noura',name:'نورة',login:'noura',on:0,last:'قبل 12 يومًا',n:0}];
+let ADDR=[{a:'info',n:'رايا لوب',who:['*'],on:1},{a:'sales',n:'مبيعات رايا لوب',who:['majed','fahad'],on:1},{a:'hello',n:'رايا لوب',who:['*'],on:1},{a:'sara',n:'سارة | رايا لوب',who:['sara'],on:1}];
+let box='info';
+const canBox=x=>owner()||x.who.includes('*')||x.who.includes(me);
+const FROM=()=>{const x=ADDR.find(z=>z.a===box);return `${esc(x.n)} &lt;${box}@rayaloop.com&gt;`};
+const SIG='فريق رايا لوب\nمؤسسة رايا لوب التجارية\n0553813109 · rayaloop.com';
+const TPL=[
+ ['شكر واستلام','وعليكم السلام ورحمة الله،\nشكرًا لتواصلكم مع رايا لوب. استلمنا رسالتكم، وسيتواصل معكم أحد المختصين خلال يوم عمل.'],
+ ['طلب موعد','حياكم الله،\nيسعدنا ترتيب اجتماع تعريفي قصير (30 دقيقة) عن بُعد. نرجو إفادتنا بيومين يناسبانكم هذا الأسبوع.'],
+ ['إرسال الملف التعريفي','حياكم الله،\nمرفق لكم الملف التعريفي لرايا لوب، ويشمل خدماتنا في الحوكمة وتنمية الموارد والتحول الرقمي.']];
+let T=[
+ {id:1,name:'عبدالله السالم',em:'a.salem@example.org',org:'جمعية أثر التطوعية (مثال)',s:'استفسار عن باقة موقع الجمعية',at:'10:24 ص',f:'in',as:null,un:1,st:0,lb:'c',
+  it:[{k:'in',at:'اليوم 10:24 ص',x:'السلام عليكم،\nنحن جمعية أهلية في المدينة المنورة، ونرغب في موقع يعرض تقارير الحوكمة والقوائم المالية ويستقبل التبرعات.\nهل يمكن إرسال تفاصيل باقة «إفصاح» والمدة المتوقعة للتنفيذ؟\n\nمع الشكر'}]},
+ {id:2,name:'هند العتيبي',em:'hind.o@example.com',org:'مؤسسة نماء الأهلية (مثال)',s:'طلب عرض سعر: دليل الحوكمة واللوائح',at:'9:05 ص',f:'in',as:'sara',un:1,st:1,lb:'c',att:'نطاق-العمل.pdf',
+  it:[{k:'in',at:'اليوم 9:05 ص',x:'مساء الخير،\nنحتاج تحديث اللوائح الداخلية ودليل الحوكمة قبل التقييم القادم. مرفق نطاق العمل المبدئي.\nنأمل إرسال عرض سعر قبل نهاية الأسبوع.'},
+      {k:'note',who:'majed',at:'اليوم 9:30 ص',x:'سارة، جهزي العرض على نموذج «حوكمة متكاملة» وأرسليه لي قبل الإرسال.'}]},
+ {id:3,name:'خالد الحربي',em:'khalid.h@example.net',org:'',s:'التسجيل في برنامج إثمار',at:'أمس',f:'in',as:'fahad',un:0,st:0,lb:'c',
+  it:[{k:'in',at:'أمس 8:14 م',x:'السلام عليكم،\nأمثل جمعية ناشئة ونرغب في التسجيل في برنامج إثمار. ما الشروط والرسوم وموعد الدفعة القادمة؟'}]},
+ {id:4,name:'ريم القحطاني',em:'reem.q@example.com',org:'منصة تطوع (مثال)',s:'فرصة شراكة في ملتقى القطاع غير الربحي',at:'أمس',f:'in',as:'sara',un:0,st:0,lb:'p',done:1,
+  it:[{k:'in',at:'أمس 11:02 ص',x:'نود دعوتكم للمشاركة بجلسة عن الحوكمة في ملتقى نقيمه الشهر القادم. هل هذا ممكن؟'},
+      {k:'out',who:'sara',at:'أمس 1:20 م',x:'حياكم الله يا أستاذة ريم،\nيسعدنا ذلك. نرجو إرسال تفاصيل الملتقى والموعد المقترح للجلسة، وسنعود لكم بالتأكيد خلال يومين.'}]},
+ {id:5,name:'إدارة المشتريات',em:'procurement@example.gov.sa',org:'',s:'طلب نسخة من السجل التجاري',at:'14 ديسمبر',f:'in',as:'fahad',un:0,st:0,lb:'g',done:1,
+  it:[{k:'in',at:'14 ديسمبر 10:00 ص',x:'نرجو تزويدنا بنسخة من السجل التجاري وشهادة الرقم الموحد لاستكمال تسجيلكم مورّدًا.'},
+      {k:'out',who:'fahad',at:'14 ديسمبر 11:45 ص',x:'السلام عليكم،\nمرفق نسخة السجل التجاري وشهادة الرقم الموحد. نسعد بخدمتكم.'}]},
+ {id:7,name:'إلى: جمعية الوفاء (مثال)',em:'alwafa@example.org',org:'',s:'متابعة: عرض السعر',at:'13 ديسمبر',f:'sent',as:null,un:0,st:0,gm:1,
+  it:[{k:'out',who:'gmail',at:'13 ديسمبر 7:30 م',x:'حياكم الله،\nنذكّركم بالعرض المرسل الأسبوع الماضي، ونسعد بالإجابة عن أي سؤال.'}]},
+ {id:6,name:'نشرة تسويقية',em:'news@example-marketing.com',org:'',s:'عروض نهاية العام على الإعلانات',at:'12 ديسمبر',f:'arch',as:null,un:0,st:0,
+  it:[{k:'in',at:'12 ديسمبر',x:'خصم 40% على حملات الإعلانات حتى نهاية الشهر…'}]},
+ {id:8,box:'sales',name:'سلمان الشهري',em:'salman@example.org',org:'جمعية بر (مثال)',s:'طلب عرض: باقة استدامة',at:'11:40 ص',f:'in',as:'fahad',un:1,st:0,lb:'c',
+  it:[{k:'in',at:'اليوم 11:40 ص',x:'السلام عليكم،\nنرغب في الاشتراك السنوي «استدامة» لموقع الجمعية. نأمل إرسال العرض والعقد.'}]},
+ {id:9,box:'sara',name:'هند العتيبي',em:'hind.o@example.com',org:'مؤسسة نماء الأهلية (مثال)',s:'شكرًا على سرعة الرد',at:'أمس',f:'in',as:'sara',un:1,st:0,lb:'c',
+  it:[{k:'in',at:'أمس 6:02 م',x:'أستاذة سارة، شكرًا على المتابعة. سنرسل الملاحظات على العرض يوم الأحد.'}]}];
+let LOG=[['majed','قبل 12 يومًا','أوقف ماجد حساب نورة'],['sara','أمس 1:20 م','ردّت سارة على «فرصة شراكة في ملتقى القطاع غير الربحي»'],['majed','اليوم 9:30 ص','أضاف ماجد ملاحظة داخلية على «طلب عرض سعر: دليل الحوكمة واللوائح»'],['sara','اليوم 9:12 ص','دخلت سارة إلى البريد']].reverse();
+let me='majed',folder='in',tab='all',cur=null,rmode=null,drafts=[];
+const U=id=>STAFF.find(s=>s.id===id)||{name:id==='gmail'?'من الجيميل':'—'};
+const cols=['#123A6E','#0E8A5F','#A15C00','#5B3A9E','#B3261E','#0F6E8C'];
+const avc=n=>cols[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%cols.length];
+const av=(n,c)=>`<span class="av ${c||''}" style="background:${avc(n)}">${esc(n.replace(/^إلى: /,'').trim()[0])}</span>`;
+const owner=()=>!!U(me).owner;
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),4200)}
+function log(x){LOG.unshift([me,'الآن',x])}
+
+/* login */
+function enter(id){me=id;box='info';$('#login').hidden=true;$('#app').hidden=false;$('#fab').hidden=false;folder='in';cur=null;tab='all';rmode=null;if(id==='sara'){}log(`دخل ${U(id).name} إلى البريد`);render();toast(`أهلًا ${U(id).name}`)}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();const u=$('#lu').value.trim().toLowerCase();enter(u==='majed'?'majed':'sara')});
+$$('[data-as]').forEach(b=>b.onclick=()=>enter(b.dataset.as));
+
+/* folders */
+const FOLD=()=>[
+ ['in','الوارد',I.inbox,T.filter(t=>(t.box||'info')===box&&t.f==='in'&&t.un).length],
+ ['star','المميزة بنجمة',I.star],
+ ['mine','المسندة لي',I.user,T.filter(t=>(t.box||'info')===box&&t.f==='in'&&t.as===me&&!t.done).length],
+ ['sent','المرسل',I.send],
+ ['draft','المسودات',I.draft,drafts.length],
+ ['arch','الأرشيف',I.arch],
+ ['trash','المهملات',I.trash]];
+function renderNav(){
+ let h=`<div class="ntitle" style="padding-top:0">صناديق البريد</div>`+ADDR.filter(x=>x.on&&canBox(x)).map(x=>{const n=T.filter(t=>(t.box||'info')===x.a&&t.f==='in'&&t.un).length;return `<button class="fold" data-box="${x.a}" style="height:30px;${box===x.a?'font-weight:700;color:var(--navy)':''}"><span class="dotl" style="background:${box===x.a?'var(--accent)':'#C9D1DD'};border-radius:50%"></span><span class="t" dir="ltr" style="text-align:right">${x.a}@</span>${n?`<span class="n">${n}</span>`:''}</button>`}).join('')+`<div style="height:10px"></div>`;
+ h+=FOLD().map(([k,t,ic,n])=>`<button class="fold" data-f="${k}" aria-current="${folder===k}">${ic}<span class="t">${t}</span>${n?`<span class="n">${n}</span>`:''}</button>`).join('');
+ h+=`<div class="ntitle">التصنيفات</div>`+Object.entries(LB).map(([k,[n,bg,c]])=>`<button class="fold" data-f="lb-${k}" aria-current="${folder==='lb-'+k}"><span class="dotl" style="background:${c}"></span><span class="t">${n}</span></button>`).join('');
+ if(owner())h+=`<div class="ntitle">الإدارة</div><button class="fold" data-f="addr" aria-current="${folder==='addr'}">${I.mailo}<span class="t">العناوين</span></button><button class="fold" data-f="team" aria-current="${folder==='team'}">${I.team}<span class="t">الموظفون</span></button><button class="fold" data-f="log" aria-current="${folder==='log'}">${I.log}<span class="t">سجل النشاط</span></button>`;
+ $('#folders').innerHTML=h;
+ const hb=$('.logo small');if(hb)hb.textContent=box+'@rayaloop.com';$('#meAv').textContent=U(me).name[0];$('#meAv').style.background=avc(U(me).name);
+}
+$('#folders').addEventListener('click',e=>{const bx=e.target.closest('[data-box]');if(bx){box=bx.dataset.box;folder='in';cur=null;tab='all';$('#app').classList.remove('navopen','reading');render();return}const b=e.target.closest('[data-f]');if(!b)return;folder=b.dataset.f;cur=null;tab='all';$('#app').classList.remove('navopen','reading');render()});
+$('#hb').onclick=()=>{const a=$('#app');if(innerWidth<=900)a.classList.toggle('navopen');else a.classList.toggle('mini')};
+
+/* account menu */
+$('#acB').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden;if(m.hidden)return;const u=U(me);
+ m.innerHTML=`${av(u.name,'lg')}<div class="who">${esc(u.name)}</div><div class="em">${esc(u.login)} · info@rayaloop.com</div><div style="font-size:12.5px;color:var(--muted);margin-top:4px">${u.owner?'المالك: كل الصلاحيات':'موظفة: البريد فقط'}</div><hr>
+ <button class="opt" data-sw="${u.owner?'sara':'majed'}">${I.user}<div>جرّب بصفة ${u.owner?'سارة (موظفة)':'ماجد (المالك)'}<small>لترى الفرق في الصلاحيات</small></div></button>
+ <button class="opt" data-sw="out">${I.out}<div>تسجيل الخروج</div></button>`};
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;$('#menu').hidden=true;
+ if(b.dataset.sw==='out'){$('#app').hidden=true;$('#fab').hidden=true;$('#login').hidden=false;$('#cw').hidden=true;return}enter(b.dataset.sw)});
+document.addEventListener('click',e=>{if(!e.target.closest('.acct'))$('#menu').hidden=true});
+$('#setB').onclick=()=>{if(!owner()){toast('الإعدادات للمالك فقط');return}folder='set';cur=null;render()};
+
+/* list */
+function inFolder(t){
+ if((t.box||'info')!==box)return false;
+ if(folder==='in')return t.f==='in';
+ if(folder==='star')return t.st&&t.f!=='trash';
+ if(folder==='mine')return t.f==='in'&&t.as===me;
+ if(folder==='sent')return t.f==='sent'||(t.f!=='trash'&&t.it.some(i=>i.k==='out'));
+ if(folder.startsWith('lb-'))return t.lb===folder.slice(3)&&t.f!=='trash';
+ return t.f===folder;
+}
+function rows(){
+ const q=$('#q').value.trim();
+ return T.filter(t=>inFolder(t)&&(!q||(t.name+t.s+t.em+t.it.map(i=>i.x).join(' ')).includes(q))&&(folder!=='in'||tab==='all'||(tab==='wait'?!t.done:t.done)));
+}
+function listHTML(){
+ const L=rows();
+ if(!L.length)return `<div class="emp">${folder==='draft'&&drafts.length?'':'لا رسائل هنا'}</div>`;
+ return `<ul class="rows">`+L.map(t=>{const last=t.it[t.it.length-1];const lb=t.lb?LB[t.lb]:null;
+  const asg=t.as?`<span class="as" title="مسندة إلى ${esc(U(t.as).name)}">${av(U(t.as).name).replace('class="av ','class="av " style="width:24px;height:24px;font-size:11px;background:'+avc(U(t.as).name)+'" data-x="')}</span>`:'';
+  return `<li data-id="${t.id}" class="${t.un?'un':''} ${cur===t.id?'on':''}"><input type="checkbox" class="ck" aria-label="تحديد"><button class="star ${t.st?'on':''}" data-star="${t.id}" aria-label="نجمة">${t.st?I.starF:I.star}</button>
+  <span class="fr">${esc(t.name)}${t.it.length>1?` <small style="color:var(--muted);font-weight:400">${t.it.length}</small>`:''}</span>
+  <span class="sb">${lb?`<span class="lb" style="background:${lb[1]};color:${lb[2]}">${lb[0]}</span>`:''}${t.done&&t.f==='in'?'<span class="lb" style="background:#E6F5EE;color:#0E8A5F">تم الرد</span>':''}${t.gm?'<span class="lb" style="background:#FDECEA;color:#B3261E">من الجيميل</span>':''}<b>${esc(t.s)}</b> - ${esc(last.x.replace(/\n+/g,' '))}</span>
+  ${t.att?`<span style="color:var(--muted);display:grid">${I.clip}</span>`:''}${asg}<time>${esc(t.at)}</time></li>`}).join('')+`</ul>`;
+}
+function readerHTML(){
+ const t=T.find(x=>x.id===cur);if(!t)return `<div class="emp">${I.mailo}<p>اختر رسالة لقراءتها</p></div>`;
+ const lb=t.lb?LB[t.lb]:null;
+ const items=t.it.map((i,n)=>{
+  if(i.k==='in')return `<div class="msg"><div class="top">${av(t.name,'lg')}<div class="who"><b>${esc(t.name)}</b><span>&lt;${esc(t.em)}&gt;</span><small>إلى ${(t.box||'info')}@rayaloop.com${t.org?' · '+esc(t.org):''}</small></div><time>${esc(i.at)}</time></div><div class="tx">${esc(i.x)}</div>${t.att&&n===0?`<div class="att"><i>PDF</i>${esc(t.att)}</div>`:''}<div class="deliv"><span>✓ وصلت نسخة إلى جيميل أريج</span></div></div>`;
+  if(i.k==='note')return `<div class="msg note"><div class="top">${av(U(i.who).name,'lg')}<div class="who"><b>${esc(U(i.who).name)}</b><span class="tag">ملاحظة داخلية، لا تصل للعميل</span></div><time>${esc(i.at)}</time></div><div class="tx">${esc(i.x)}</div></div>`;
+  const w=U(i.who).name;
+  return `<div class="msg"><div class="top">${av(i.who==='gmail'?'أريج':w,'lg')}<div class="who"><b>${esc(ADDR.find(z=>z.a===(t.box||'info')).n)}</b><span>&lt;${(t.box||'info')}@rayaloop.com&gt;</span><small>${i.who==='gmail'?'أُرسلت من الجيميل (وصلت هنا بالنسخة المخفية)':'كتبها '+esc(w)+' · إلى '+esc(t.em)}</small></div><time>${esc(i.at)}</time></div><div class="tx">${esc(i.x)}</div><div class="sig"><img src="/assets/img/logo-color.svg" alt="">${esc(SIG)}</div></div>`}).join('');
+ const opts=STAFF.filter(s=>s.on).map(s=>`<option value="${s.id}" ${t.as===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+ let box='';
+ if(rmode){const nt=rmode==='note';
+  box=`<div class="rbox ${nt?'note':''}"><div class="hd">${nt?I.note+' ملاحظة داخلية يراها الفريق فقط':(rmode==='fwd'?I.fwd+' إعادة توجيه إلى <input id="fto" class="in" style="margin:0;padding:4px 8px;width:220px;font-size:14px" dir="ltr" placeholder="name@example.com">':I.reply+` من <b>${FROM()}</b> إلى <b>${esc(t.em)}</b>`)}</div>
+   <textarea id="rtx" placeholder="${nt?'اكتب ملاحظة للفريق…':'اكتب ردك… التوقيع يُضاف تلقائيًا'}"></textarea>
+   <div class="ft"><button class="btn" data-a="send">${nt?'حفظ':'إرسال'}</button>${nt?'':`<select data-a="tpl"><option value="">ردود جاهزة</option>${TPL.map((p,k)=>`<option value="${k}">${p[0]}</option>`).join('')}</select><button class="ib" data-a="attach" aria-label="إرفاق">${I.clip}</button><label><input type="checkbox" id="cc" checked>نسخة إلى جيميل أريج</label>`}<span class="sp"></span><button class="ib" data-a="cancel" aria-label="إلغاء">${I.trash}</button></div></div>`}
+ return `<div class="rd-h"><div style="flex:1"><h2>${esc(t.s)}</h2><div class="lbls">${lb?`<span class="chip" style="background:${lb[1]};color:${lb[2]}">${lb[0]}</span>`:''}<span class="chip">${t.f==='in'?'الوارد':t.f==='sent'?'المرسل':t.f==='arch'?'الأرشيف':'المهملات'}</span>${t.done?'<span class="chip" style="background:#E6F5EE;color:#0E8A5F">تم الرد</span>':''}</div></div>
+  <label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;white-space:nowrap">مسندة إلى <select data-a="assign" style="border:1px solid #D9DEE6;border-radius:8px;padding:5px 6px;background:#fff"><option value="">بدون</option>${opts}</select></label></div>
+  ${items}
+  ${rmode?box:(t.f==='trash'?'':`<div class="acts">${t.gm?'':`<button class="btn" data-a="reply">${I.reply} رد</button>`}<button class="btn" data-a="fwd">${I.fwd} إعادة توجيه</button><button class="btn" data-a="note">${I.note} ملاحظة للفريق</button></div>`)}`;
+}
+function toolbar(){
+ const t=T.find(x=>x.id===cur);const reading=t&&(innerWidth<=900||!$('#app').classList.contains('split'));
+ const n=rows().length;
+ return `<div class="tb">${reading?`<button class="ib" data-a="back" aria-label="رجوع">${I.back}</button>`:`<input type="checkbox" class="ck" aria-label="تحديد الكل" style="margin:0 12px 0 6px;width:18px;height:18px;accent-color:var(--navy)"><button class="ib" data-a="refresh" aria-label="تحديث">${I.refresh}</button>`}
+ ${t?`<button class="ib" data-a="arch" title="أرشفة" aria-label="أرشفة">${I.arch}</button><button class="ib" data-a="trash" title="حذف" aria-label="حذف">${I.trash}</button><button class="ib" data-a="unread" title="غير مقروءة" aria-label="غير مقروءة">${I.mailo}</button><button class="ib" data-a="done" title="تم الرد" aria-label="تم الرد">${I.done}</button>`:''}
+ <span class="sp"></span><span class="cnt">${n?`1-${n} من ${n}`:''}</span><button class="ib split-b" data-a="split" title="لوحة القراءة بجانب القائمة" aria-label="لوحة القراءة">${I.split}</button></div>`;
+}
+function render(){
+ renderNav();
+ const m=$('#main');
+ if(folder==='team')return m.innerHTML=teamHTML();
+ if(folder==='log')return m.innerHTML=`<div class="pg"><h2>سجل النشاط</h2><p class="d">كل دخول ورد وإسناد مسجّل باسم صاحبه، ولا يُحذف.</p><ul class="log">${LOG.map(([w,at,x])=>`<li>${av(U(w).name)}<div>${esc(x)}<small>${esc(at)}</small></div></li>`).join('')}</ul></div>`;
+ if(folder==='set')return m.innerHTML=setHTML();
+ if(folder==='addr')return m.innerHTML=addrHTML();
+ if(folder==='draft'&&!cur){m.innerHTML=toolbar()+`<div class="listw">${drafts.length?'<ul class="rows">'+drafts.map((d,k)=>`<li data-dr="${k}" class="un"><span class="fr" style="color:var(--bad)">مسودة</span><span class="sb"><b>${esc(d.s||'(بدون موضوع)')}</b> - ${esc(d.to||'')}</span></li>`).join('')+'</ul>':'<div class="emp">لا مسودات</div>'}</div>`;return}
+ const app=$('#app');app.classList.toggle('reading',!!cur);
+ const split=app.classList.contains('split');
+ const tabs=folder==='in'?`<div class="tabs">${[['all','الكل',I.inbox,T.filter(t=>t.f==='in'&&t.un).length],['wait','بانتظار الرد',I.mailo,T.filter(t=>t.f==='in'&&!t.done).length],['done','تم الرد',I.done]].map(([k,n,ic,c])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${ic}${n}${c&&k!=='all'?` <em>${c}</em>`:''}</button>`).join('')}</div>`:'';
+ if(cur&&!split&&innerWidth>900){m.innerHTML=toolbar()+`<div class="body"><div class="reader">${readerHTML()}</div></div>`;return}
+ m.innerHTML=toolbar()+(cur&&innerWidth<=900?'':tabs)+`<div class="body"><div class="listw">${listHTML()}</div>${split||innerWidth<=900?`<div class="reader">${readerHTML()}</div>`:''}</div>`;
+}
+$('#q').addEventListener('input',()=>{if(['team','log','set'].includes(folder))folder='in';cur=null;render()});
+$('#main').addEventListener('click',e=>{
+ const st=e.target.closest('[data-star]');if(st){e.stopPropagation();const t=T.find(x=>x.id==st.dataset.star);t.st=t.st?0:1;render();return}
+ if(e.target.classList.contains('ck'))return;
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+ const li=e.target.closest('li[data-id]');if(li){cur=+li.dataset.id;const t=T.find(x=>x.id===cur);t.un=0;rmode=null;render();return}
+ const dr=e.target.closest('[data-dr]');if(dr){const d=drafts.splice(+dr.dataset.dr,1)[0];openCompose(d);render();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const t=T.find(x=>x.id===cur);
+ if(a==='back'){cur=null;rmode=null;render()}
+ if(a==='refresh')toast('لا رسائل جديدة');
+ if(a==='split'){$('#app').classList.toggle('split');render();toast($('#app').classList.contains('split')?'لوحة القراءة بجانب القائمة (مثل أوتلوك)':'عرض القائمة ثم الرسالة (مثل الجيميل)')}
+ if(!t)return;
+ if(a==='arch'){t.f='arch';log(`أرشف ${U(me).name} «${t.s}»`);cur=null;toast('أُرشفت المحادثة');render()}
+ if(a==='trash'){t.f='trash';log(`حذف ${U(me).name} «${t.s}»`);cur=null;toast('نُقلت إلى المهملات');render()}
+ if(a==='unread'){t.un=1;cur=null;render()}
+ if(a==='done'){t.done=1;log(`علّم ${U(me).name} «${t.s}» تم الرد`);toast('عُلّمت: تم الرد');render()}
+ if(['reply','fwd','note'].includes(a)){rmode=a;render();const x=$('#rtx');x&&x.focus();x&&x.scrollIntoView({block:'center'})}
+ if(a==='cancel'){rmode=null;render()}
+ if(a==='attach')toast('في النسخة الحقيقية تختار ملفًا من جهازك');
+ if(a==='send'){const x=$('#rtx').value.trim();if(!x){toast('اكتب نصًا أولًا');return}
+  if(rmode==='note'){t.it.push({k:'note',who:me,at:'الآن',x});log(`أضاف ${U(me).name} ملاحظة على «${t.s}»`);toast('حُفظت الملاحظة')}
+  else if(rmode==='fwd'){const to=($('#fto')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(to.trim())){toast('اكتب البريد الذي تريد التوجيه إليه');return}log(`أعاد ${U(me).name} توجيه «${t.s}» إلى ${to.trim()}`);toast('معاينة فقط: لم يُرسل شيء')}
+  else{t.it.push({k:'out',who:me,at:'الآن',x});t.done=1;if(!t.as)t.as=me;STAFF.find(s=>s.id===me).n++;log(`ردّ ${U(me).name} على «${t.s}»`);toast('معاينة فقط: لم يُرسل شيء. في الحقيقية يصل الرد للعميل من info@rayaloop.com')}
+  rmode=null;render()}
+});
+$('#main').addEventListener('change',e=>{const a=e.target.dataset.a;const t=T.find(x=>x.id===cur);
+ if(a==='tpl'&&e.target.value!=='')$('#rtx').value=TPL[+e.target.value][1];
+ if(a==='assign'&&t){t.as=e.target.value||null;log(t.as?`أسند ${U(me).name} «${t.s}» إلى ${U(t.as).name}`:`ألغى ${U(me).name} إسناد «${t.s}»`);toast(t.as?`أُسندت إلى ${U(t.as).name}`:'أُلغي الإسناد');render()}
+ const sid=e.target.dataset.sid;if(sid){const s=STAFF.find(z=>z.id===sid);s.on=e.target.checked?1:0;log(`${s.on?'فعّل':'أوقف'} ${U(me).name} حساب ${s.name}`);toast(s.on?`عاد ${s.name} للعمل`:`أُوقف ${s.name} وخرج من البريد فورًا`);render()}
+});
+
+/* team & settings */
+function teamHTML(){return `<div class="pg"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1"><h2>الموظفون</h2><p class="d">كل موظف يدخل بحسابه، ولا يرى كلمة مرور الجيميل. الإيقاف يقطع دخوله فورًا.</p></div><button class="btn" id="addS">+ إضافة موظف</button></div>
+ <table><thead><tr><th>الموظف</th><th class="hm">آخر دخول</th><th>ردود هذا الشهر</th><th>مفعّل</th></tr></thead><tbody>${STAFF.map(s=>`<tr class="${s.on?'':'off'}"><td><div class="uw">${av(s.name)}<div><b>${esc(s.name)}</b>${s.owner?' <span class="chip">المالك</span>':''}<small>${esc(s.login)}</small></div></div></td><td class="hm" style="color:var(--muted)">${esc(s.last)}</td><td><b>${s.n}</b></td><td>${s.owner?'<span style="color:var(--muted);font-size:13px">دائم</span>':`<label class="sw"><input type="checkbox" data-sid="${s.id}" ${s.on?'checked':''} aria-label="تفعيل ${esc(s.name)}"><span></span></label>`}</td></tr>`).join('')}</tbody></table></div>`}
+function setHTML(){return `<div class="pg"><h2>الإعدادات</h2><p class="d">للمالك فقط.</p>
+ <table><tbody>
+ <tr><td style="width:220px;color:var(--muted)">التحويل إلى الجيميل</td><td><label class="sw"><input type="checkbox" checked id="fwd" aria-label="التحويل"><span></span></label> <span style="color:var(--muted);font-size:13px" dir="ltr">areej.alamri…@gmail.com</span></td></tr>
+ <tr><td style="color:var(--muted)">عناوين تدخل البريد</td><td dir="ltr" style="text-align:right">info@ · hello@ · sales@</td></tr>
+ <tr><td style="color:var(--muted)">ما ترسله من الجيميل</td><td>ضع <b dir="ltr">archive@rayaloop.com</b> في خانة (نسخة مخفية) ليظهر هنا في «المرسل».</td></tr>
+ <tr><td style="color:var(--muted)">التوقيع</td><td style="white-space:pre-line">${esc(SIG)}</td></tr>
+ <tr><td style="color:var(--muted)">الردود الجاهزة</td><td>${TPL.map(p=>`<span class="chip" style="margin:2px">${p[0]}</span>`).join('')}</td></tr>
+ <tr><td style="color:var(--muted)">رابط البريد</td><td dir="ltr" style="text-align:right">mail.rayaloop.wasl.uk <span style="color:var(--muted)">(مقترح)</span></td></tr>
+ </tbody></table></div>`}
+document.addEventListener('click',e=>{if(e.target.id==='addS'){STAFF.push({id:'u'+Date.now(),name:'موظف جديد',login:'new.user',on:1,last:'لم يدخل بعد',n:0});log(`أضاف ${U(me).name} موظفًا جديدًا`);toast('أُضيف موظف. تظهر كلمة مروره مرة واحدة لترسلها له');render()}});
+
+function addrHTML(){
+ const staffCk=STAFF.filter(s=>s.on).map(s=>`<label style="display:inline-flex;gap:6px;align-items:center;margin-inline-end:14px"><input type="checkbox" name="aw" value="${s.id}" ${s.owner?'checked':''}>${esc(s.name)}</label>`).join('');
+ return `<div class="pg"><h2>عناوين البريد</h2><p class="d">أنشئ أي عنوان على @rayaloop.com، وحدد من يستخدمه. العنوان يعمل خلال دقيقة، ورسائله تظهر في صندوقه هنا.</p>
+ <form id="af" style="background:var(--bg);border-radius:14px;padding:16px;margin-bottom:18px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+   <label style="font-weight:600;font-size:13.5px;color:var(--navy)">العنوان<div style="display:flex;align-items:center;gap:6px;direction:ltr;margin-top:6px"><input class="in" id="aA" style="margin:0" placeholder="ahmad"><span style="color:var(--muted)">@rayaloop.com</span></div></label>
+   <label style="font-weight:600;font-size:13.5px;color:var(--navy)">الاسم الذي يراه العميل<input class="in" id="aN" placeholder="أحمد | رايا لوب"></label>
+  </div>
+  <div style="margin:12px 0;font-size:14px"><b style="color:var(--navy);font-size:13.5px;display:block;margin-bottom:6px">من يستخدمه</b>${staffCk}<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="aw" value="*">كل الموظفين (صندوق مشترك)</label></div>
+  <label style="font-size:13.5px;display:flex;gap:6px;align-items:center;margin-bottom:12px"><input type="checkbox" id="aG" checked>تصل نسخة من رسائله أيضًا إلى جيميل أريج</label>
+  <button class="btn" type="submit">+ إنشاء العنوان</button></form>
+ <table><thead><tr><th>العنوان</th><th class="hm">الاسم الظاهر</th><th>يستخدمه</th><th>يعمل</th></tr></thead><tbody>${ADDR.map(x=>`<tr class="${x.on?'':'off'}"><td dir="ltr" style="text-align:right"><b>${x.a}@rayaloop.com</b></td><td class="hm">${esc(x.n)}</td><td>${x.who.includes('*')?'<span class="chip">مشترك: كل الموظفين</span>':x.who.map(w=>`<span class="chip" style="margin:1px">${esc(U(w).name)}</span>`).join('')}</td><td>${x.a==='info'?'<span style="color:var(--muted);font-size:13px">رئيسي</span>':`<label class="sw"><input type="checkbox" data-ad="${x.a}" ${x.on?'checked':''} aria-label="تشغيل ${x.a}"><span></span></label>`}</td></tr>`).join('')}</tbody></table></div>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='af')return;e.preventDefault();
+ const a=$('#aA').value.trim().toLowerCase().replace(/@.*$/,''),n=$('#aN').value.trim()||'رايا لوب',who=$$('[name=aw]:checked').map(i=>i.value);
+ if(!/^[a-z0-9._-]{2,30}$/.test(a)){toast('اكتب العنوان بالأحرف الإنجليزية والأرقام فقط');return}
+ if(ADDR.some(x=>x.a===a)){toast('هذا العنوان موجود');return}
+ if(!who.length){toast('اختر من يستخدمه');return}
+ ADDR.push({a,n,who:who.includes('*')?['*']:who,on:1});log(`أنشأ ${U(me).name} العنوان ${a}@rayaloop.com`);toast(`أُنشئ ${a}@rayaloop.com (معاينة فقط، لم يُنشأ عنوان حقيقي)`);render()});
+document.addEventListener('change',e=>{const ad=e.target.dataset&&e.target.dataset.ad;if(!ad)return;const x=ADDR.find(z=>z.a===ad);x.on=e.target.checked?1:0;if(!x.on&&box===ad)box='info';log(`${x.on?'شغّل':'أوقف'} ${U(me).name} العنوان ${ad}@`);toast(x.on?`${ad}@ يعمل`:`أُوقف ${ad}@`);render()});
+
+/* compose */
+function openCompose(d){d=d||{};const c=$('#cw');c.hidden=false;c.classList.remove('min');
+ c.innerHTML=`<div class="h" data-c="min">رسالة جديدة<span class="sp"></span><button class="ib" data-c="min" aria-label="تصغير">${I.min}</button><button class="ib" data-c="close" aria-label="إغلاق">${I.x}</button></div>
+ <div class="f">من <select id="cF" style="border:0;background:none;font-size:14px;direction:ltr">${ADDR.filter(x=>x.on&&canBox(x)).map(x=>`<option value="${x.a}" ${x.a===box?'selected':''}>${esc(x.n)} &lt;${x.a}@rayaloop.com&gt;</option>`).join('')}</select></div>
+ <div class="f">إلى<input id="cTo" dir="ltr" value="${esc(d.to||'')}"></div>
+ <div class="f"><input id="cS" placeholder="الموضوع" value="${esc(d.s||'')}"></div>
+ <textarea id="cB" placeholder="اكتب رسالتك…">${esc(d.b||'')}</textarea>
+ <div class="sg">${esc(SIG)}</div>
+ <div class="ft"><button class="btn" data-c="send">إرسال</button><button class="ib" data-c="att" aria-label="إرفاق">${I.clip}</button><span style="flex:1"></span><button class="ib" data-c="del" aria-label="حذف">${I.trash}</button></div>`;
+ $('#cTo').focus()}
+$('#cmpB').onclick=()=>{$('#app').classList.remove('navopen');openCompose()};$('#fab').onclick=()=>openCompose();
+$('#cw').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;e.stopPropagation();const c=b.dataset.c,w=$('#cw');
+ if(c==='min')w.classList.toggle('min');
+ if(c==='close'){const d={to:$('#cTo').value,s:$('#cS').value,b:$('#cB').value};if(d.to||d.s||d.b){drafts.push(d);toast('حُفظت في المسودات')}w.hidden=true;render()}
+ if(c==='del')w.hidden=true;
+ if(c==='att')toast('في النسخة الحقيقية تختار ملفًا من جهازك');
+ if(c==='send'){const to=$('#cTo').value.trim();if(!/^\S+@\S+\.\S+$/.test(to)){toast('اكتب بريدًا صحيحًا في خانة «إلى»');return}
+  T.unshift({id:Date.now(),box:$('#cF').value,name:'إلى: '+to,em:to,org:'',s:$('#cS').value.trim()||'(بدون موضوع)',at:'الآن',f:'sent',as:me,un:0,st:0,it:[{k:'out',who:me,at:'الآن',x:$('#cB').value.trim()||'…'}]});
+  log(`أرسل ${U(me).name} رسالة إلى ${to}`);w.hidden=true;toast('معاينة فقط: لم يُرسل شيء فعلًا');render()}
+});
+addEventListener('resize',()=>{if(!$('#app').hidden)render()});
+}
+</script>
+</body>
+</html>

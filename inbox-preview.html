@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>معاينة: بريد info@ في لوحة التحكم | رايا لوب</title>
+<link rel="icon" href="/assets/img/mark-color.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --navy:#0B2B55;--navy-900:#071D3B;--navy-700:#123A6E;--navy-50:#EEF2F8;
+  --silver:#A9B1BF;--silver-200:#D9DEE6;--silver-100:#E9ECF1;
+  --bg:#F4F6F9;--card:#fff;--ink:#0F1B2D;--muted:#5B6678;--line:#E3E7EE;
+  --accent:#F5A524;--ok:#0E8A5F;--ok-bg:#E6F5EE;--bad:#C8372D;--bad-bg:#FBEAE8;--warn-bg:#FFF6E5;
+  --r:14px;--sh:0 1px 2px rgba(11,43,85,.06),0 6px 24px rgba(11,43,85,.06);
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--navy-700)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- login ---------- */
+.login{min-height:100%;display:grid;place-items:center;padding:24px;background:
+  radial-gradient(1200px 600px at 90% -10%,rgba(169,177,191,.25),transparent 60%),
+  linear-gradient(160deg,var(--navy) 0%,var(--navy-900) 100%)}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:36px 32px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-card img{height:52px;display:block;margin:0 auto 18px}
+.login-card h1{font-size:20px;text-align:center;margin:0 0 4px;color:var(--navy)}
+.login-card p.sub{text-align:center;color:var(--muted);margin:0 0 24px;font-size:14px}
+.login-foot{text-align:center;color:var(--silver);font-size:12.5px;margin-top:18px}
+
+/* ---------- form controls ---------- */
+.field{display:block;margin-bottom:16px}
+.field>span{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px;color:var(--navy)}
+.field small{display:block;color:var(--muted);font-size:12.5px;margin-top:5px}
+.input,select.input,textarea.input{width:100%;border:1px solid var(--silver-200);background:#fff;border-radius:10px;padding:11px 13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus{border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(18,58,110,.12)}
+textarea.input{resize:vertical;min-height:84px}
+.input.ltr{direction:ltr;text-align:left}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,opacity .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-700)}
+.btn-light{background:var(--navy-50);color:var(--navy)}.btn-light:hover{background:#E1E8F2}
+.btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--silver-200)}.btn-ghost:hover{background:#fff}
+.btn-danger{background:var(--bad-bg);color:var(--bad)}.btn-danger:hover{background:#F6D9D5}
+.btn-accent{background:var(--accent);color:#1d1300}.btn-accent:hover{background:#F0991A}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.block{width:100%;padding:12px}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:8px}
+.btn.loading{pointer-events:none;opacity:.7}
+.btn.loading::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msg{border-radius:10px;padding:10px 13px;font-size:14px;margin-bottom:14px}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}.msg.ok{background:var(--ok-bg);color:var(--ok)}.msg.warn{background:var(--warn-bg);color:#7A4B00}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100%}
+.side{background:var(--navy);color:#DCE3EE;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .brand{padding:22px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.side .brand img{height:50px;display:block}
+.side .brand span{display:block;font-size:12px;color:var(--silver);margin-top:8px;letter-spacing:.2px}
+.nav{list-style:none;margin:0;padding:14px 12px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;padding:11px 14px;border-radius:10px;cursor:pointer;font-weight:500;text-align:right}
+.nav button svg{width:20px;height:20px;flex:none;opacity:.85}
+.nav button:hover{background:rgba(255,255,255,.06)}
+.nav button[aria-current=page]{background:#fff;color:var(--navy);font-weight:700}
+.nav .badge{margin-inline-start:auto;background:var(--accent);color:#1d1300;border-radius:20px;font-size:12px;font-weight:700;padding:0 8px;line-height:20px}
+.side-foot{padding:14px 18px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
+.side-foot a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px;opacity:.9}
+.side-foot a:hover{opacity:1}
+.side-foot svg{width:16px;height:16px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:18px 32px;background:var(--bg);position:sticky;top:0;z-index:5}
+.top h2{margin:0;font-size:22px;color:var(--navy)}
+.top .sp{flex:1}
+.view{padding:6px 32px 40px;max-width:1180px;width:100%}
+.view.wide{max-width:none;padding:0;flex:1;display:flex;flex-direction:column}
+
+/* ---------- cards ---------- */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.card h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.card .desc{color:var(--muted);font-size:14px;margin:0 0 16px}
+.kpi{display:flex;flex-direction:column;gap:6px}
+.kpi .lbl{color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:8px}
+.kpi .val{font-size:30px;font-weight:700;color:var(--navy);line-height:1.2}
+.kpi .val.sm{font-size:16px;line-height:1.5}
+.kpi .meta{color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--silver)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-card{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-700) 100%);color:#fff;border-radius:var(--r);padding:26px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;inset-inline-start:-80px;top:-120px;width:320px;height:320px;border-radius:50%;border:40px solid rgba(255,255,255,.04)}
+.hero-card h3{margin:0 0 6px;font-size:20px}
+.hero-card p{margin:0;color:#CFD7E4;font-size:14.5px;max-width:560px}
+.hero-card .sp{flex:1}
+.hero-card .btn-primary{background:#fff;color:var(--navy)}
+.hero-card .btn-ghost{color:#fff;border-color:rgba(255,255,255,.3)}
+.hero-card .btn-ghost:hover{background:rgba(255,255,255,.08)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding:0 40px 14px 0;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;right:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--navy-50);color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--navy-50);color:var(--navy);border-radius:12px;padding:12px 14px;font-size:14px}
+.note svg{width:18px;height:18px;flex:none;margin-top:3px}
+.empty{text-align:center;color:var(--muted);padding:48px 20px}
+.empty svg{width:44px;height:44px;color:var(--silver);margin-bottom:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;font-size:12.5px;font-weight:600;padding:2px 10px;background:var(--silver-100);color:var(--muted)}
+.pill.new{background:var(--warn-bg);color:#8A5300}.pill.contacted{background:var(--navy-50);color:var(--navy)}.pill.won{background:var(--ok-bg);color:var(--ok)}.pill.closed{background:var(--silver-100);color:var(--muted)}
+.pill.panel{background:var(--navy-50);color:var(--navy)}
+
+/* ---------- editor ---------- */
+.ed-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.seg button svg{width:17px;height:17px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,43,85,.12)}
+.ed-status{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.ed-status b{color:#8A5300;background:var(--warn-bg);border-radius:20px;padding:1px 10px}
+.ed-wrap{flex:1;display:flex;min-height:0;background:#E7EBF1}
+.ed-stage{flex:1;display:flex;justify-content:center;padding:18px;min-width:0;overflow:auto}
+.ed-frame{width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:12px;background:#fff;box-shadow:var(--sh);transition:width .25s}
+.ed-stage.mobile .ed-frame{width:400px}
+.ed-side{width:320px;flex:none;background:#fff;border-inline-start:1px solid var(--line);padding:20px;overflow:auto;height:calc(100vh - 114px);position:sticky;top:57px}
+.ed-side h4{margin:0 0 12px;font-size:15px;color:var(--navy)}
+.ed-side .tip{font-size:13.5px;color:var(--muted);margin:0 0 18px}
+.ed-side .tip li{margin-bottom:6px}
+.ed-side hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.ed-loading{position:absolute;inset:0;display:grid;place-items:center;background:rgba(231,235,241,.7);font-weight:600;color:var(--navy)}
+.counter{font-size:12px;color:var(--muted);float:left}
+
+/* ---------- leads ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.lead{display:grid;grid-template-columns:1fr 260px;gap:20px}
+.lead+.lead{margin-top:14px}
+.lead h4{margin:0;font-size:16.5px;color:var(--navy)}
+.lead .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lead dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:10px 0 0;font-size:14px}
+.lead dt{color:var(--muted)}.lead dd{margin:0;word-break:break-word}
+.lead .msgtxt{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.lead aside{border-inline-start:1px solid var(--line);padding-inline-start:20px;display:flex;flex-direction:column;gap:10px}
+.lead .quick{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- history ---------- */
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.hist li:last-child{border-bottom:0}
+.hist .ic{width:36px;height:36px;border-radius:50%;background:var(--navy-50);color:var(--navy);display:grid;place-items:center;flex:none}
+.hist .ic svg{width:18px;height:18px}
+.hist .t{flex:1;min-width:0}
+.hist .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.hist .t span{color:var(--muted);font-size:13px}
+
+/* ---------- toast & modal ---------- */
+.toasts{position:fixed;bottom:22px;left:22px;display:flex;flex-direction:column;gap:10px;z-index:50}
+.toast{background:var(--navy-900);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:380px;font-size:14px;animation:tin .2s ease-out}
+.toast.bad{background:var(--bad)}
+.toast.ok{background:var(--ok)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.modal{position:fixed;inset:0;background:rgba(7,29,59,.45);display:grid;place-items:center;z-index:60;padding:20px}
+.modal .box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 8px;color:var(--navy)}
+.modal p{margin:0 0 20px;color:var(--muted)}
+.modal .actions{justify-content:flex-start}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.ed-side{display:none}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;height:auto;z-index:10;flex-direction:row;align-items:center;overflow-x:auto}
+  .side .brand{border:0;padding:10px 14px}.side .brand img{height:28px}.side .brand span,.side-foot{display:none}
+  .nav{display:flex;padding:8px;gap:4px}.nav button{padding:8px 10px;white-space:nowrap;font-size:13.5px}.nav button svg{display:none}
+  .top{padding:14px 16px;position:static}.view{padding:4px 16px 32px}
+  .g3,.g2{grid-template-columns:1fr}
+  .lead{grid-template-columns:1fr}.lead aside{border:0;padding:0}
+  .ed-bar{padding:10px 12px}.ed-stage{padding:8px}.ed-frame{height:calc(100vh - 190px)}
+}
+
+/* ---------- preview band ---------- */
+.pv-band{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 18px;font-size:13.5px;color:#1d1300;
+  background:repeating-linear-gradient(-45deg,#F5A524 0 14px,#F7B64A 14px 28px)}
+.pv-band b{background:#1d1300;color:#F5A524;border-radius:6px;padding:1px 8px;font-size:12px;letter-spacing:.3px}
+.pv-band .sp{flex:1}
+.pv-band label{display:flex;align-items:center;gap:6px;font-weight:600}
+.pv-band select{border:0;border-radius:8px;padding:4px 8px;background:#fff;font-weight:600}
+.side{top:41px;height:calc(100vh - 41px)}
+.nav .sec{font-size:11.5px;color:var(--silver);padding:14px 14px 6px;letter-spacing:.3px}
+.nav button.off{opacity:.55}
+.nav .badge.n{background:#fff;color:var(--navy)}
+.nav button[aria-current=page] .badge{background:var(--accent);color:#1d1300}
+.me{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:#fff;background:var(--navy-700)}
+.av.sm{width:26px;height:26px;font-size:11.5px}
+.me .av{background:#fff;color:var(--navy)}
+.me small{display:block;color:var(--silver);font-size:11.5px}
+.top{top:41px}
+
+/* ---------- mail ---------- */
+.mail{display:grid;grid-template-columns:360px 1fr;gap:0;background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;height:calc(100vh - 150px);min-height:560px}
+.md{overflow:hidden}
+.ml{border-inline-end:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.ml-head{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted);font-size:13px;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--navy-50);color:var(--navy)}
+.tabs button span{font-weight:700;margin-inline-start:4px;color:var(--navy)}
+.ml-list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.ml-list li{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:10px;position:relative}
+.ml-list li:hover{background:#FAFBFD}
+.ml-list li.on{background:var(--navy-50)}
+.ml-list li.unread::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.ml-list .b{flex:1;min-width:0}
+.ml-list .r1{display:flex;gap:8px;align-items:baseline}
+.ml-list .r1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.ml-list li:not(.unread) .r1 b{font-weight:500}
+.ml-list .r1 time{font-size:12px;color:var(--muted);flex:none}
+.ml-list .s{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-list li.unread .s{font-weight:600}
+.ml-list .p{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-list .tags{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.pill.mine{background:#EAF0FF;color:#2949A8}.pill.wait{background:var(--warn-bg);color:#8A5300}.pill.done{background:var(--ok-bg);color:var(--ok)}
+.pill.arch{background:var(--silver-100);color:var(--muted)}.pill.out{background:#F1ECFB;color:#5B3A9E}
+.md{display:flex;flex-direction:column;min-width:0}
+.md-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
+.md-bar .sp{flex:1}
+.md-bar select{border:1px solid var(--silver-200);border-radius:8px;padding:6px 8px;background:#fff;font-size:13.5px}
+.md-body{padding:18px 22px;overflow:auto;flex:1}
+.md-body h3{margin:0 0 12px;font-size:19px;color:var(--navy)}
+.msg-it{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.msg-it.out{background:#FAFBFD;border-color:#DCE4F0}
+.msg-it.note{background:var(--warn-bg);border-color:#F3DDAE}
+.msg-it .hd{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.msg-it .hd b{font-size:14px}
+.msg-it .hd .em{color:var(--muted);font-size:12.5px;direction:ltr}
+.msg-it .hd time{margin-inline-start:auto;color:var(--muted);font-size:12.5px}
+.msg-it .tx{white-space:pre-wrap;font-size:14.5px}
+.msg-it .sig{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted);display:flex;gap:12px;align-items:center}
+.msg-it .sig img{height:26px}
+.deliv{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:20px;padding:2px 9px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.chip.g{background:#FDECEA;color:#B3261E}
+.chip.n{background:var(--navy-50);color:var(--navy)}
+.chip svg{width:13px;height:13px}
+.att{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;margin-top:10px;background:#fff}
+.reply{border-top:1px solid var(--line);padding:14px 18px;background:#FCFDFE}
+.reply .from{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;margin-bottom:8px;color:var(--muted)}
+.reply .from b{color:var(--ink);direction:ltr;unicode-bidi:isolate}
+.reply .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.reply .row .sp{flex:1}
+.seg.sm button{padding:5px 10px;font-size:13px}
+.empty-md{flex:1;display:grid;place-items:center;color:var(--muted);text-align:center;padding:40px}
+
+/* ---------- staff / log ---------- */
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:right;color:var(--muted);font-weight:600;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.t td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+.who{display:flex;align-items:center;gap:10px}
+.who small{display:block;color:var(--muted);font-size:12.5px;direction:ltr;text-align:right}
+.sw{position:relative;width:42px;height:24px;flex:none;display:inline-block}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--silver-200);border-radius:20px;cursor:pointer;transition:.2s}
+.sw span::before{content:"";position:absolute;width:18px;height:18px;top:3px;inset-inline-end:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span::before{inset-inline-end:21px}
+tr.disabled td{opacity:.55}
+.flow3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.flow3 .bx{border:1px solid var(--line);border-radius:12px;padding:14px 10px;background:#FAFBFD;font-size:13.5px}
+.flow3 .bx b{display:block;color:var(--navy);font-size:14.5px;margin-bottom:4px}
+.flow3 .ar{color:var(--silver);font-size:22px}
+.split{display:grid;gap:10px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.back-md{display:none}
+
+@media (max-width:1100px){.mail{grid-template-columns:300px 1fr}}
+@media (max-width:860px){
+  .side{top:0;height:auto}.top{top:0}
+  .pv-band{position:static}
+  .me{display:none}.nav .sec{display:none}
+  .mail{grid-template-columns:1fr;height:auto;min-height:0}
+  .top h2{font-size:17px}
+  .ml-list{max-height:none}
+  .mail.open .ml{display:none}
+  .mail:not(.open) .md{display:none}
+  .back-md{display:inline-flex}
+  .flow3{grid-template-columns:1fr}.flow3 .ar{transform:rotate(90deg)}
+  .kv{grid-template-columns:1fr}
+  table.t .hide-m{display:none}
+}
+
+.credit{padding:10px 18px 14px;font-size:12px;color:var(--silver)}.credit a{color:#fff;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+<div class="pv-band" role="note">
+  <b>معاينة</b>
+  <span>صندوق info@ داخل لوحة التحكم. كل الرسائل هنا أمثلة، ولا يُرسل أي بريد حقيقي.</span>
+  <span class="sp"></span>
+  <label>شاهد اللوحة بصفة
+    <select id="role">
+      <option value="majed">ماجد (المالك)</option>
+      <option value="sara">سارة (موظفة)</option>
+    </select>
+  </label>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="/assets/img/logo-white.svg" alt="رايا لوب"><span>لوحة تحكم الموقع</span></div>
+    <ul class="nav" id="nav">
+      <li class="sec">البريد</li>
+      <li><button data-view="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>بريد info@<span class="badge" id="inBadge"></span></button></li>
+      <li data-owner><button data-view="staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>الموظفون</button></li>
+      <li data-owner><button data-view="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>سجل البريد</button></li>
+      <li data-owner><button data-view="mailset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>إعدادات البريد</button></li>
+      <li class="sec" data-owner>الموقع (موجود حاليًا)</li>
+      <li data-owner><button class="off" data-off="تحرير الموقع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>تحرير الموقع</button></li>
+      <li data-owner><button class="off" data-off="طلبات العملاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>طلبات العملاء</button></li>
+      <li data-owner><button class="off" data-off="سجل التعديلات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/></svg>سجل التعديلات</button></li>
+    </ul>
+    <div class="me"><span class="av" id="meAv">م</span><div><b id="meName">ماجد</b><small id="meRole">المالك، كل الصلاحيات</small></div></div>
+    <div class="credit">إعداد وتطوير: <a href="https://wa.me/966561955430" target="_blank" rel="noopener">منصة وصل</a></div>
+  </aside>
+
+  <main class="main">
+    <!-- INBOX -->
+    <section data-v="inbox">
+      <div class="top"><h2>بريد info@rayaloop.com</h2><span class="sp"></span>
+        <button class="btn btn-primary sm" id="composeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>رسالة جديدة</button>
+      </div>
+      <div class="view" style="max-width:none">
+        <div class="mail" id="mail">
+          <div class="ml">
+            <div class="ml-head">
+              <input class="input" id="q" placeholder="ابحث بالاسم أو الموضوع أو النص" style="padding:8px 12px">
+              <div class="tabs" id="tabs">
+                <button data-f="open" aria-pressed="true">بانتظار الرد<span id="cOpen"></span></button>
+                <button data-f="mine">المسندة لي<span id="cMine"></span></button>
+                <button data-f="done">تم الرد</button>
+                <button data-f="sent">المرسل</button>
+                <button data-f="arch">الأرشيف</button>
+              </div>
+            </div>
+            <ul class="ml-list" id="list"></ul>
+          </div>
+          <div class="md" id="md"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAFF -->
+    <section data-v="staff" hidden>
+      <div class="top"><h2>الموظفون</h2><span class="sp"></span><button class="btn btn-primary sm" id="addStaff">+ إضافة موظف</button></div>
+      <div class="view grid">
+        <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>كل موظف يدخل اللوحة باسم دخول وكلمة مرور خاصة به، ولا يرى كلمة مرور الجيميل ولا كلمة مرور المالك. يرى البريد فقط، ولا يرى تحرير الموقع أو الإعدادات. الإيقاف يقطع دخوله فورًا.</span></div>
+        <div class="card" style="padding:8px 10px"><table class="t"><thead><tr><th>الموظف</th><th class="hide-m">الصلاحية</th><th class="hide-m">آخر دخول</th><th>ردود هذا الشهر</th><th>مفعّل</th><th></th></tr></thead><tbody id="staffRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section data-v="log" hidden>
+      <div class="top"><h2>سجل البريد</h2><span class="sp"></span><span class="pill">لا يُحذف ولا يُعدَّل</span></div>
+      <div class="view"><div class="card"><ul class="hist" id="logList"></ul></div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section data-v="mailset" hidden>
+      <div class="top"><h2>إعدادات البريد</h2></div>
+      <div class="view grid">
+        <div class="card"><h3>كيف تمشي الرسالة</h3><p class="desc">نسختان من كل رسالة: واحدة في اللوحة، وواحدة في جيميل أريج كما هو الحال اليوم.</p>
+          <div class="flow3">
+            <div class="bx"><b>العميل يرسل</b>إلى info@rayaloop.com</div><span class="ar">←</span>
+            <div class="bx"><b>Cloudflare</b>يستقبلها ويحفظ نسخة</div><span class="ar">←</span>
+            <div class="split"><div class="bx"><b>لوحة التحكم</b>للموظفين</div><div class="bx"><b>جيميل أريج</b>كما هو الآن</div></div>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h3>التحويل إلى الجيميل</h3><p class="desc">إذا أطفأته، تبقى الرسائل في اللوحة فقط.</p>
+            <dl class="kv"><dt>التحويل</dt><dd><label class="sw"><input type="checkbox" checked id="fwd"><span></span></label></dd>
+            <dt>إلى</dt><dd class="ltr">areej.alamri…@gmail.com</dd>
+            <dt>عناوين تدخل اللوحة</dt><dd class="ltr">info@ · hello@ · sales@</dd></dl>
+          </div>
+          <div class="card"><h3>ما ترسله من الجيميل</h3><p class="desc">الرسائل التي ترسلها من الجيميل لا تمر على اللوحة. لتظهر في «المرسل»، أضف هذا العنوان في خانة (نسخة مخفية BCC):</p>
+            <div class="actions"><code class="ltr" style="background:var(--bg);padding:8px 12px;border-radius:8px;font-size:14px">archive@rayaloop.com</code><button class="btn btn-light sm" data-copy="archive@rayaloop.com">نسخ</button></div>
+            <p class="desc" style="margin:12px 0 0">الاسم مقترح ويمكن تغييره.</p>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card"><h3>التوقيع</h3><p class="desc">يُضاف تلقائيًا لكل رد يخرج من اللوحة.</p>
+            <textarea class="input" id="sigTx" rows="4">فريق رايا لوب
+مؤسسة رايا لوب التجارية
+0553813109 · rayaloop.com</textarea>
+          </div>
+          <div class="card"><h3>الردود الجاهزة</h3><p class="desc">تظهر للموظف في صندوق الرد.</p><ul class="hist" id="tplList"></ul></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
+<div class="toasts" id="toasts"></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  clip:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+  reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>',
+  arch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>'
+};
+
+/* ---------- sample data (fictional) ---------- */
+const STAFF=[
+  {id:'majed',name:'ماجد',login:'majed',role:'المالك',owner:1,on:1,last:'الآن',n:6},
+  {id:'sara',name:'سارة',login:'sara',role:'البريد فقط',on:1,last:'اليوم 9:12 ص',n:14},
+  {id:'fahad',name:'فهد',login:'fahad',role:'البريد فقط',on:1,last:'أمس 4:40 م',n:9},
+  {id:'noura',name:'نورة',login:'noura',role:'البريد فقط',on:0,last:'قبل 12 يومًا',n:0}
+];
+const SIG='فريق رايا لوب\nمؤسسة رايا لوب التجارية\n0553813109 · rayaloop.com';
+const TPL=[
+  {t:'شكر واستلام',b:'وعليكم السلام ورحمة الله،\nشكرًا لتواصلكم مع رايا لوب. استلمنا رسالتكم، وسيتواصل معكم أحد المختصين خلال يوم عمل.'},
+  {t:'طلب موعد',b:'حياكم الله،\nيسعدنا ترتيب اجتماع تعريفي قصير (30 دقيقة) عن بُعد. نرجو إفادتنا بيومين يناسبانكم هذا الأسبوع.'},
+  {t:'إرسال الملف التعريفي',b:'حياكم الله،\nمرفق لكم الملف التعريفي لرايا لوب، ويشمل خدماتنا في الحوكمة وتنمية الموارد والتحول الرقمي. نسعد بأي استفسار.'}
+];
+let T=[
+  {id:1,name:'عبدالله السالم',em:'a.salem@example.org',org:'جمعية أثر التطوعية (مثال)',s:'استفسار عن باقة موقع الجمعية',at:'10:24 ص',st:'open',as:null,un:1,att:null,
+   it:[{k:'in',at:'اليوم 10:24 ص',x:'السلام عليكم،\nنحن جمعية أهلية في المدينة المنورة، ونرغب في موقع يعرض تقارير الحوكمة والقوائم المالية ويستقبل التبرعات.\nهل يمكن إرسال تفاصيل باقة «إفصاح» والمدة المتوقعة للتنفيذ؟\n\nمع الشكر'}]},
+  {id:2,name:'هند العتيبي',em:'hind.o@example.com',org:'مؤسسة نماء الأهلية (مثال)',s:'طلب عرض سعر: دليل الحوكمة واللوائح',at:'9:05 ص',st:'open',as:'sara',un:0,att:'نطاق-العمل.pdf',
+   it:[{k:'in',at:'اليوم 9:05 ص',x:'مساء الخير،\nنحتاج تحديث اللوائح الداخلية ودليل الحوكمة قبل التقييم القادم. مرفق نطاق العمل المبدئي.\nنأمل إرسال عرض سعر قبل نهاية الأسبوع.'},
+       {k:'note',who:'majed',at:'اليوم 9:30 ص',x:'سارة، جهزي العرض على نموذج «حوكمة متكاملة» وأرسليه لي قبل الإرسال.'}]},
+  {id:3,name:'خالد الحربي',em:'khalid.h@example.net',org:'',s:'التسجيل في برنامج إثمار',at:'أمس',st:'open',as:'fahad',un:0,att:null,
+   it:[{k:'in',at:'أمس 8:14 م',x:'السلام عليكم،\nأمثل جمعية ناشئة ونرغب في التسجيل في برنامج إثمار. ما الشروط والرسوم وموعد الدفعة القادمة؟'}]},
+  {id:4,name:'ريم القحطاني',em:'reem.q@example.com',org:'منصة تطوع (مثال)',s:'فرصة شراكة في ملتقى القطاع غير الربحي',at:'أمس',st:'done',as:'sara',un:0,att:null,
+   it:[{k:'in',at:'أمس 11:02 ص',x:'نود دعوتكم للمشاركة بجلسة عن الحوكمة في ملتقى نقيمه الشهر القادم. هل هذا ممكن؟'},
+       {k:'out',who:'sara',at:'أمس 1:20 م',x:'حياكم الله يا أستاذة ريم،\nيسعدنا ذلك. نرجو إرسال تفاصيل الملتقى والموعد المقترح للجلسة، وسنعود لكم بالتأكيد خلال يومين.'}]},
+  {id:5,name:'إدارة المشتريات',em:'procurement@example.gov.sa',org:'',s:'طلب نسخة من السجل التجاري',at:'14 ديسمبر',st:'done',as:'fahad',un:0,att:null,
+   it:[{k:'in',at:'14 ديسمبر 10:00 ص',x:'نرجو تزويدنا بنسخة من السجل التجاري وشهادة الرقم الموحد لاستكمال تسجيلكم مورّدًا.'},
+       {k:'out',who:'fahad',at:'14 ديسمبر 11:45 ص',x:'السلام عليكم،\nمرفق نسخة السجل التجاري وشهادة الرقم الموحد 7055549047. نسعد بخدمتكم.'}]},
+  {id:6,name:'نشرة تسويقية',em:'news@example-marketing.com',org:'',s:'عروض نهاية العام على الإعلانات',at:'12 ديسمبر',st:'arch',as:null,un:0,att:null,
+   it:[{k:'in',at:'12 ديسمبر',x:'خصم 40% على حملات الإعلانات حتى نهاية الشهر…'}]},
+  {id:7,name:'أريج (من الجيميل)',em:'info@rayaloop.com',org:'',s:'متابعة: عرض سعر جمعية الوفاء (مثال)',at:'13 ديسمبر',st:'sent',as:null,un:0,att:null,viaGmail:1,
+   it:[{k:'out',who:'gmail',at:'13 ديسمبر 7:30 م',x:'حياكم الله،\nنذكّركم بالعرض المرسل الأسبوع الماضي، ونسعد بالإجابة عن أي سؤال.'}]}
+];
+let LOG=[
+  {who:'sara',at:'اليوم 9:12 ص',x:'دخلت سارة إلى اللوحة'},
+  {who:'majed',at:'اليوم 9:30 ص',x:'أضاف ماجد ملاحظة داخلية على «طلب عرض سعر: دليل الحوكمة واللوائح»'},
+  {who:'majed',at:'اليوم 9:31 ص',x:'أسند ماجد «طلب عرض سعر: دليل الحوكمة واللوائح» إلى سارة'},
+  {who:'sara',at:'أمس 1:20 م',x:'ردّت سارة على «فرصة شراكة في ملتقى القطاع غير الربحي»'},
+  {who:'majed',at:'قبل 12 يومًا',x:'أوقف ماجد حساب نورة'}
+].reverse();
+
+let me='majed', view='inbox', filt='open', cur=null, mode='reply';
+const S=id=>STAFF.find(s=>s.id===id)||{name:id==='gmail'?'أريج (الجيميل)':'—'};
+const ini=n=>n.trim()[0];
+const colors=['#123A6E','#0E8A5F','#8A5300','#5B3A9E','#B3261E'];
+const avc=n=>colors[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%colors.length];
+const av=(n,sm)=>`<span class="av${sm?' sm':''}" style="background:${avc(n)}">${esc(ini(n))}</span>`;
+
+function toast(m,k){const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),4200)}
+function log(x){LOG.unshift({who:me,at:'الآن',x});}
+
+/* ---------- nav ---------- */
+function go(v){view=v;$$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);$$('#nav button[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v?'page':'false'));render()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.off){toast('«'+b.dataset.off+'» موجودة في اللوحة الحالية ولن تتغير. المعاينة للبريد فقط.');return}go(b.dataset.view)});
+
+$('#role').addEventListener('change',e=>{me=e.target.value;const u=S(me);
+  $('#meName').textContent=u.name;$('#meAv').textContent=ini(u.name);$('#meRole').textContent=u.owner?'المالك، كل الصلاحيات':'موظفة، البريد فقط';
+  $$('[data-owner]').forEach(l=>l.hidden=!u.owner);cur=null;if(!u.owner)go('inbox');else render();
+  toast(u.owner?'تشاهد اللوحة بصفة المالك':'تشاهد اللوحة كما تراها سارة: البريد فقط، بلا إعدادات ولا تحرير للموقع');});
+
+/* ---------- inbox ---------- */
+function match(t){
+  const q=$('#q').value.trim();if(q&&!(t.name+t.s+t.em+t.it.map(i=>i.x).join(' ')).includes(q))return false;
+  if(filt==='open')return t.st==='open';
+  if(filt==='mine')return t.as===me&&t.st!=='arch';
+  if(filt==='sent')return t.st==='sent'||t.it.some(i=>i.k==='out');
+  return t.st===filt;
+}
+function counts(){
+  const o=T.filter(t=>t.st==='open').length, m=T.filter(t=>t.as===me&&t.st==='open').length, u=T.filter(t=>t.un).length;
+  $('#cOpen').textContent=o||'';$('#cMine').textContent=m||'';const b=$('#inBadge');b.textContent=u;b.hidden=!u;
+}
+function renderList(){
+  const L=T.filter(match);
+  $('#list').innerHTML=L.length?L.map(t=>{
+    const last=t.it[t.it.length-1];
+    const tags=[];
+    if(t.as)tags.push(`<span class="pill ${t.as===me?'mine':''}">${t.as===me?'مسندة لك':'لدى '+esc(S(t.as).name)}</span>`);
+    if(t.st==='done')tags.push('<span class="pill done">تم الرد</span>');
+    if(t.st==='open'&&!t.as)tags.push('<span class="pill wait">غير مسندة</span>');
+    if(t.viaGmail)tags.push('<span class="pill out">من الجيميل (نسخة مخفية)</span>');
+    if(t.att)tags.push('<span class="pill">'+IC.clip+' مرفق</span>');
+    return `<li data-id="${t.id}" class="${t.un?'unread':''} ${cur===t.id?'on':''}">${av(t.name)}<div class="b"><div class="r1"><b>${esc(t.name)}</b><time>${esc(t.at)}</time></div><div class="s">${esc(t.s)}</div><div class="p">${esc(last.x.replace(/\n+/g,' '))}</div><div class="tags">${tags.join('')}</div></div></li>`}).join('')
+   :'<li style="cursor:default"><div class="empty" style="width:100%;padding:30px 10px">لا رسائل هنا</div></li>';
+}
+function renderMd(){
+  const t=T.find(x=>x.id===cur), md=$('#md');
+  $('#mail').classList.toggle('open',!!t);
+  if(!t){md.innerHTML=`<div class="empty-md"><div>${IC.mail.replace('<svg','<svg style="width:44px;height:44px;color:var(--silver)"')}<p>اختر رسالة من القائمة</p></div></div>`;return}
+  const u=S(me);
+  const opts=STAFF.filter(s=>s.on).map(s=>`<option value="${s.id}" ${t.as===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+  const items=t.it.map(i=>{
+    if(i.k==='in')return `<div class="msg-it"><div class="hd">${av(t.name,1)}<b>${esc(t.name)}</b><span class="em">${esc(t.em)}</span><time>${esc(i.at)}</time></div>${t.org?`<div style="font-size:12.5px;color:var(--muted);margin:-4px 0 8px">${esc(t.org)}</div>`:''}<div class="tx">${esc(i.x)}</div>${t.att&&i===t.it[0]?`<div class="att">${IC.clip}${esc(t.att)}</div>`:''}<div class="deliv"><span class="chip">${IC.check} محفوظة في اللوحة</span><span class="chip g">${IC.check} وصلت نسخة إلى جيميل أريج</span></div></div>`;
+    if(i.k==='note')return `<div class="msg-it note"><div class="hd">${av(S(i.who).name,1)}<b>ملاحظة داخلية من ${esc(S(i.who).name)}</b><span class="chip n">لا تصل للعميل</span><time>${esc(i.at)}</time></div><div class="tx">${esc(i.x)}</div></div>`;
+    const w=S(i.who).name;
+    return `<div class="msg-it out"><div class="hd">${av(w,1)}<b>${i.who==='gmail'?'أُرسلت من الجيميل':'ردّ '+esc(w)}</b><span class="em">من info@rayaloop.com</span><time>${esc(i.at)}</time></div><div class="tx">${esc(i.x)}</div><div class="sig"><img src="/assets/img/logo-color.svg" alt=""><span style="white-space:pre-line">${esc($('#sigTx')?$('#sigTx').value:SIG)}</span></div></div>`;
+  }).join('');
+  const canReply=t.st!=='sent';
+  md.innerHTML=`<div class="md-bar">
+      <button class="btn btn-ghost sm back-md" data-act="back">→ الرسائل</button>
+      <label style="font-size:13.5px;color:var(--muted)">مسندة إلى <select data-act="assign"><option value="">بدون</option>${opts}</select></label>
+      <span class="sp"></span>
+      ${t.st==='done'||t.st==='arch'?'<button class="btn btn-light sm" data-act="reopen">إعادة فتح</button>':'<button class="btn btn-light sm" data-act="done">'+IC.check+' تم</button>'}
+      ${t.st!=='arch'?'<button class="btn btn-ghost sm" data-act="arch">'+IC.arch+' أرشفة</button>':''}
+    </div>
+    <div class="md-body"><h3>${esc(t.s)}</h3>${items}</div>
+    ${canReply?`<div class="reply">
+      <div class="row" style="margin:0 0 8px"><div class="seg sm"><button data-mode="reply" aria-pressed="${mode==='reply'}">${IC.reply} رد للعميل</button><button data-mode="note" aria-pressed="${mode==='note'}">${IC.note} ملاحظة داخلية</button></div><span class="sp"></span>
+        ${mode==='reply'?`<select class="input" data-act="tpl" style="width:auto;padding:6px 10px;font-size:13.5px"><option value="">ردود جاهزة…</option>${TPL.map((p,k)=>`<option value="${k}">${esc(p.t)}</option>`).join('')}</select>`:''}</div>
+      ${mode==='reply'?`<div class="from">من: <b>رايا لوب &lt;info@rayaloop.com&gt;</b> · إلى: <b>${esc(t.em)}</b> · <span>يكتبها ${esc(u.name)}، والعميل يرى info@ فقط</span></div>`:`<div class="from">الملاحظة يراها فريق اللوحة فقط، ولا تخرج للعميل.</div>`}
+      <textarea class="input" id="rtx" rows="4" placeholder="${mode==='reply'?'اكتب ردك هنا… التوقيع يُضاف تلقائيًا':'اكتب ملاحظة للفريق…'}"></textarea>
+      <div class="row">${mode==='reply'?`<button class="btn btn-ghost sm" data-act="attach">${IC.clip} إرفاق ملف</button><label style="font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" id="cc" checked> نسخة إلى جيميل أريج</label>`:''}<span class="sp"></span>
+        <button class="btn btn-primary" data-act="send">${mode==='reply'?'إرسال الرد':'حفظ الملاحظة'}</button></div>
+    </div>`:`<div class="reply"><div class="note">${IC.mail}<span>هذه رسالة أُرسلت من الجيميل، وظهرت هنا لأن archive@rayaloop.com كان في خانة النسخة المخفية.</span></div></div>`}`;
+}
+function render(){
+  counts();
+  if(view==='inbox'){renderList();renderMd();}
+  if(view==='staff')renderStaff();
+  if(view==='log')renderLog();
+  if(view==='mailset')renderSet();
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;$$('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));cur=null;render()});
+$('#q').addEventListener('input',()=>renderList());
+$('#list').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;cur=+li.dataset.id;const t=T.find(x=>x.id===cur);if(t.un){t.un=0;}mode='reply';render();});
+$('#md').addEventListener('change',e=>{const t=T.find(x=>x.id===cur);
+  if(e.target.dataset.act==='assign'){t.as=e.target.value||null;log((t.as?`أسند ${S(me).name} «${t.s}» إلى ${S(t.as).name}`:`ألغى ${S(me).name} إسناد «${t.s}»`));toast(t.as?'أُسندت إلى '+S(t.as).name+'، ويصله تنبيه':'أُلغي الإسناد');render()}
+  if(e.target.dataset.act==='tpl'&&e.target.value!==''){$('#rtx').value=TPL[+e.target.value].b;}
+});
+$('#md').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T.find(x=>x.id===cur);
+  if(b.dataset.mode){mode=b.dataset.mode;renderMd();return}
+  const a=b.dataset.act;
+  if(a==='back'){cur=null;render();}
+  if(a==='done'){t.st='done';log(`علّم ${S(me).name} «${t.s}» تم`);toast('نُقلت إلى «تم الرد»');render();}
+  if(a==='reopen'){t.st='open';log(`أعاد ${S(me).name} فتح «${t.s}»`);render();}
+  if(a==='arch'){t.st='arch';log(`أرشف ${S(me).name} «${t.s}»`);cur=null;toast('أُرشفت. تجدها في «الأرشيف»');render();}
+  if(a==='attach')toast('في النسخة الحقيقية تختار ملفًا من جهازك (حتى 10 ميجابايت)');
+  if(a==='send'){const x=$('#rtx').value.trim();if(!x){toast('اكتب نصًا أولًا','bad');return}
+    if(mode==='note'){t.it.push({k:'note',who:me,at:'الآن',x});log(`أضاف ${S(me).name} ملاحظة داخلية على «${t.s}»`);toast('حُفظت الملاحظة','ok');}
+    else{t.it.push({k:'out',who:me,at:'الآن',x});t.st='done';if(!t.as)t.as=me;const s=STAFF.find(z=>z.id===me);s.n++;log(`ردّ ${S(me).name} على «${t.s}»`);
+      toast('معاينة فقط، لم يُرسل شيء. في النسخة الحقيقية يصل الرد للعميل من info@rayaloop.com'+($('#cc')&&$('#cc').checked?' وتصل نسخة للجيميل':''),'ok');}
+    mode='reply';render();
+  }
+});
+
+/* compose */
+$('#composeBtn').addEventListener('click',()=>{
+  modal(`<h3>رسالة جديدة من info@</h3><p>تخرج باسم رايا لوب وبالتوقيع الموحد.</p>
+   <label class="field"><span>إلى</span><input class="input ltr" id="cTo" placeholder="name@example.com"></label>
+   <label class="field"><span>الموضوع</span><input class="input" id="cS"></label>
+   <label class="field"><span>النص</span><textarea class="input" id="cB" rows="5"></textarea></label>
+   <div class="actions"><button class="btn btn-primary" id="cSend">إرسال</button><button class="btn btn-ghost" data-close>إلغاء</button></div>`);
+  $('#cSend').onclick=()=>{const to=$('#cTo').value.trim(),s=$('#cS').value.trim()||'(بدون موضوع)',b=$('#cB').value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(to)){toast('اكتب بريدًا صحيحًا','bad');return}
+    T.unshift({id:Date.now(),name:to,em:to,org:'',s,at:'الآن',st:'done',as:me,un:0,att:null,it:[{k:'out',who:me,at:'الآن',x:b||'…'}]});
+    log(`أرسل ${S(me).name} رسالة جديدة إلى ${to}`);closeM();toast('معاينة فقط، لم يُرسل شيء فعلًا','ok');render();};
+});
+
+/* ---------- staff ---------- */
+function renderStaff(){
+  $('#staffRows').innerHTML=STAFF.map(s=>`<tr class="${s.on?'':'disabled'}"><td><div class="who">${av(s.name)}<div><b>${esc(s.name)}</b><small>${esc(s.login)}</small></div></div></td>
+   <td class="hide-m">${s.owner?'<span class="pill contacted">'+IC.lock.replace('<svg','<svg width="13" height="13"')+' المالك</span>':'<span class="pill">البريد فقط</span>'}</td>
+   <td class="hide-m" style="color:var(--muted)">${esc(s.last)}</td><td><b>${s.n}</b></td>
+   <td>${s.owner?'<span style="color:var(--muted);font-size:13px">دائم</span>':`<label class="sw"><input type="checkbox" data-sid="${s.id}" ${s.on?'checked':''}><span></span></label>`}</td>
+   <td>${s.owner?'':`<button class="btn btn-ghost sm" data-pw="${s.id}">كلمة مرور جديدة</button>`}</td></tr>`).join('');
+}
+$('#staffRows').addEventListener('change',e=>{const s=STAFF.find(z=>z.id===e.target.dataset.sid);if(!s)return;s.on=e.target.checked?1:0;
+  log(`${s.on?'فعّل':'أوقف'} ${S(me).name} حساب ${s.name}`);toast(s.on?`عاد ${s.name} للعمل`:`أُوقف ${s.name} وخرج من اللوحة فورًا`,s.on?'ok':'');renderStaff();});
+$('#staffRows').addEventListener('click',e=>{const b=e.target.closest('[data-pw]');if(!b)return;const s=S(b.dataset.pw);
+  modal(`<h3>كلمة مرور جديدة لـ${esc(s.name)}</h3><p>تظهر مرة واحدة، أرسلها له بنفسك. كلمة المرور القديمة تتوقف فورًا.</p><div class="actions" style="margin-bottom:16px"><code class="ltr" style="background:var(--bg);padding:10px 14px;border-radius:8px;font-size:16px">Rl-7Kq2-mW9x</code></div><div class="actions"><button class="btn btn-primary" data-close>تم</button></div>`);
+  log(`غيّر ${S(me).name} كلمة مرور ${s.name}`);});
+$('#addStaff').addEventListener('click',()=>{
+  modal(`<h3>إضافة موظف</h3><p>يدخل اللوحة ويرى البريد فقط.</p>
+   <label class="field"><span>الاسم</span><input class="input" id="nN" placeholder="مثال: عبدالرحمن"></label>
+   <label class="field"><span>اسم الدخول</span><input class="input ltr" id="nL" placeholder="abdulrahman"></label>
+   <div class="actions"><button class="btn btn-primary" id="nOk">إضافة</button><button class="btn btn-ghost" data-close>إلغاء</button></div>`);
+  $('#nOk').onclick=()=>{const n=$('#nN').value.trim(),l=$('#nL').value.trim();if(!n||!l){toast('أكمل الاسم واسم الدخول','bad');return}
+    STAFF.push({id:'u'+Date.now(),name:n,login:l,role:'البريد فقط',on:1,last:'لم يدخل بعد',n:0});log(`أضاف ${S(me).name} الموظف ${n}`);closeM();toast('أُضيف '+n+'. تظهر كلمة مروره مرة واحدة لترسلها له','ok');renderStaff();};
+});
+
+/* ---------- log & settings ---------- */
+function renderLog(){$('#logList').innerHTML=LOG.map(l=>`<li><span class="ic">${av(S(l.who).name,1)}</span><div class="t"><b>${esc(l.x)}</b><span>${esc(l.at)}</span></div></li>`).join('')}
+function renderSet(){$('#tplList').innerHTML=TPL.map(p=>`<li><span class="ic">${IC.reply}</span><div class="t"><b>${esc(p.t)}</b><span>${esc(p.b.split('\n')[1]||p.b)}</span></div></li>`).join('')}
+$('#fwd').addEventListener('change',e=>{log(`${e.target.checked?'شغّل':'أطفأ'} ${S(me).name} التحويل إلى الجيميل`);toast(e.target.checked?'التحويل إلى الجيميل يعمل':'الرسائل الجديدة تبقى في اللوحة فقط')});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.dataset.copy);toast('نُسخ','ok')}});
+
+/* ---------- modal ---------- */
+function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;const i=$('#mbox input');i&&i.focus()}
+function closeM(){$('#modal').hidden=true}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+
+go('inbox');
+if(innerWidth>860){cur=1;T[0].un=1;render();}
+})();
+</script>
+</body>
+</html>
