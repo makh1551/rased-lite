@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطة منصة مواقع ومتاجر الجمعيات | مركز المراجعات</title>
+<meta name="description" content="البنية التقنية والبيئة التشغيلية لتشغيل مواقع ومتاجر 10 و20 و30 جمعية من منصة واحدة، مع اشتراطات المركز الوطني وقائمة امتثال لكل متجر.">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="مركز المراجعات · رايا لوب">
+<meta property="og:url" content="https://rayaloop.wasl.uk/nonprofit-platform">
+<meta property="og:title" content="خطة منصة مواقع ومتاجر الجمعيات | رايا لوب">
+<meta property="og:description" content="البنية التقنية والبيئة التشغيلية لتشغيل مواقع ومتاجر 10 و20 و30 جمعية من منصة واحدة، مع اشتراطات المركز الوطني وقائمة امتثال لكل متجر.">
+<meta property="og:image" content="https://rayaloop.wasl.uk/og/review.jpg">
+<meta property="og:image:secure_url" content="https://rayaloop.wasl.uk/og/review.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="خطة منصة مواقع ومتاجر الجمعيات | رايا لوب">
+<meta name="twitter:description" content="البنية التقنية والبيئة التشغيلية لتشغيل مواقع ومتاجر 10 و20 و30 جمعية من منصة واحدة، مع اشتراطات المركز الوطني وقائمة امتثال لكل متجر.">
+<meta name="twitter:image" content="https://rayaloop.wasl.uk/og/review.jpg">
+<meta name="theme-color" content="#16171B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF5A1F'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='%2316171B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#EDECE7;--panel:#fff;--ink:#16171B;--ink2:#2A2C33;--mute:#6B6E76;--line:#DAD8D1;--soft:#F6F5F1;--acc:#FF5A1F;--acc-soft:#FFE9DF;--wait:#C98A00;--wait-soft:#FFF4D6;--ok:#178A4C;--ok-soft:#E2F4E9;--blue:#2D5BFF;
+--font:'Readex Pro',system-ui,'Segoe UI',Tahoma,sans-serif;--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);background-image:radial-gradient(#cfcdc5 1px,transparent 1px);background-size:22px 22px;line-height:1.8;font-size:16px;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{line-height:1.35;margin:0 0 .5em;color:var(--ink);font-weight:600}
+p{margin:0 0 1em}
+.mono{font-family:var(--mono);letter-spacing:.02em}
+/* top bar */
+.top{position:sticky;top:0;z-index:60;background:var(--ink);color:#fff;height:56px;display:flex;align-items:center;gap:14px;padding:0 18px}
+.ws{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.ws .sq{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:14px;color:#16171B}
+.ws small{color:#9A9DA6;font-weight:400;font-size:13px}
+.top .sp{flex:1}
+.envtag{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#C9CBD1;border:1px solid #3A3C44;border-radius:6px;padding:4px 10px}
+.envtag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(255,90,31,.25)}
+.top .wa{font-size:13.5px;color:#16171B;background:#fff;border-radius:7px;padding:6px 12px;font-weight:600}
+.band{background:repeating-linear-gradient(-45deg,#FFD9C9 0 10px,#FFE9DF 10px 20px);color:#7A2A0B;font-size:13px;text-align:center;padding:6px 14px;border-bottom:1px solid #F5C3AE}
+/* layout */
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 56px)}
+.side{background:var(--panel);border-inline-end:1px solid var(--line);padding:18px 12px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+.side .lbl{font-size:12px;color:var(--mute);padding:4px 10px 8px;text-transform:uppercase}
+.side a{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;font-size:14.5px;color:var(--ink2);margin-bottom:2px}
+.side a:hover{background:var(--soft)}
+.side a.on{background:var(--ink);color:#fff}
+.side a .n{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.side a.on .n{color:#9A9DA6}
+.dot{width:8px;height:8px;border-radius:50%}
+.d-wait{background:var(--wait)}.d-live{background:var(--ok)}.d-hub{background:var(--acc)}
+.legend{margin-top:18px;padding:12px 10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mute);display:grid;gap:6px}
+.legend span{display:flex;align-items:center;gap:8px}
+.side .back{margin-top:10px;font-size:13px;color:var(--mute);grid-template-columns:1fr}
+main{min-width:0;padding:26px 30px 60px}
+.wrap{max-width:1080px;margin-inline:auto}
+/* page head */
+.phead{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:22px;position:relative;overflow:hidden}
+.phead::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px;background:var(--acc)}
+.crumb{font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.06em;margin-bottom:12px;direction:ltr;text-align:right}
+.phead h1{font-size:clamp(26px,3.4vw,38px);margin-bottom:10px;font-weight:600}
+.phead h1 br{display:none}
+.phead h1 .shine{color:var(--acc)}
+.phead .lead{color:var(--mute);font-size:16.5px;max-width:760px;margin-bottom:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:7px;background:var(--soft);border:1px solid var(--line);color:var(--ink2)}
+.pill b{font-weight:600}
+.pill.st{background:var(--wait-soft);border-color:#F0D58A;color:#7A5400}
+.pill.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--wait)}
+/* blocks */
+section.in{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:22px}
+.container{width:100%}
+.section-head{max-width:800px;margin-bottom:22px}
+.kicker{display:inline-block;font-size:13px;color:var(--acc);margin-bottom:6px;font-weight:600}
+.section-head h2{font-size:clamp(21px,2.4vw,27px)}
+.section-head p{color:var(--mute)}
+.note{font-size:13.5px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:10px 18px;font-weight:600;font-size:14.5px;border:0;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#000}
+.btn-line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-line:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn-sm{padding:7px 14px;font-size:13.5px}
+/* prose */
+.prose{max-width:860px;font-size:16.5px}
+.prose h2{font-size:clamp(21px,2.6vw,26px);margin-top:1.6em;padding-top:1em;border-top:1px dashed var(--line)}
+.prose h2:first-of-type{margin-top:.6em}
+.prose h3{font-size:18.5px;margin-top:1.4em}
+.prose ol,.prose ul{padding-inline-start:22px}
+.prose li{margin-bottom:.5em}
+.prose a{color:var(--blue);text-decoration:underline;text-underline-offset:3px;word-break:break-word}
+.prose strong{color:var(--ink);font-weight:600}
+.prose blockquote{margin:1em 0;padding:12px 18px;border-inline-start:3px solid var(--acc);background:var(--soft);border-radius:8px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tbl{overflow-x:auto;margin:1em 0 1.4em;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.tbl table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.7}
+.tbl th{background:var(--soft);color:var(--ink);font-weight:600;text-align:start;padding:9px 12px;white-space:nowrap;border-bottom:1px solid var(--line);font-size:13px}
+.tbl td{padding:9px 12px;border-top:1px solid #ECEBE6;vertical-align:top}
+.tbl tr:hover td{background:#FBFAF7}
+.tag{display:inline-block;font-size:12.5px;padding:3px 10px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:var(--ink2)}
+.tag.d{background:var(--ink);color:#fff;border-color:var(--ink);font-family:var(--mono)}
+/* review hub */
+.cards{display:grid;gap:12px}
+.card{display:grid;grid-template-columns:54px 1fr auto;gap:6px 18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--ink);box-shadow:0 6px 18px -12px rgba(0,0,0,.35)}
+.card .ic{grid-row:span 2;width:54px;height:54px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:18px}
+.card h3{margin:0;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:14.5px;grid-column:2}
+.card .go{grid-row:1/span 2;grid-column:3}
+.card .note{grid-column:2;font-family:var(--mono);font-size:12px}
+.card .stt{font-size:12px;font-weight:600;padding:2px 9px;border-radius:5px;margin-inline-start:8px;vertical-align:middle}
+.stt.wait{background:var(--wait-soft);color:#7A5400}.stt.live{background:var(--ok-soft);color:var(--ok)}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.flow div{border:1px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--soft);font-size:14.5px}
+.flow b{display:block;font-family:var(--mono);font-size:12px;color:var(--acc);margin-bottom:4px}
+/* campaign */
+.post{display:grid;grid-template-columns:300px 1fr;gap:26px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.post img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.post .meta{margin-bottom:10px}
+.post h3{font-size:20px;margin:0 0 12px}
+.tabs{display:inline-flex;gap:0;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs button{font-family:inherit;font-size:13.5px;font-weight:600;padding:7px 16px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.copytext{white-space:pre-wrap;background:var(--soft);border:1px solid #ECEBE6;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.9;margin:0}
+.pnote{font-size:13px;color:var(--mute);margin:0 0 8px}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.week{font-size:20px;margin:30px 0 14px;display:flex;align-items:center;gap:10px}
+.week::before{content:"";width:18px;height:2px;background:var(--acc)}
+.week:first-child{margin-top:0}
+.cal td:first-child{font-family:var(--mono);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:12px 14px;background:var(--soft);border:1px solid #ECEBE6;border-radius:10px;font-size:15px}
+.steps li::before{content:"0" counter(s);font-family:var(--mono);font-weight:700;color:var(--acc);font-size:13px;padding-top:3px}
+/* clients */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center}
+.filters input{font-family:inherit;font-size:14.5px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;min-width:220px;flex:1;max-width:340px;background:var(--soft)}
+.filters button{font-family:inherit;font-size:13.5px;font-weight:500;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.clients{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.client{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.client .top2{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.client h3{margin:0;font-size:17px}
+.pri{flex:none;font-weight:600;font-size:12px;padding:3px 9px;border-radius:6px}
+.pri-أ{background:var(--ok-soft);color:var(--ok)}.pri-ب{background:var(--wait-soft);color:#7A5400}.pri-ج{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.client dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:4px 0 0;font-size:14px;padding-top:8px;border-top:1px dashed var(--line)}
+.client dt{color:var(--mute)}
+.client dd{margin:0;color:var(--ink2);word-break:break-word}
+.client dd a{color:var(--blue)}
+.client .why{font-size:14.5px;color:var(--ink2);margin:0}
+.client .svc{font-size:14px;background:var(--acc-soft);border-radius:8px;padding:7px 11px;color:#7A2A0B}
+.msg{background:var(--soft);border:1px solid #ECEBE6;border-radius:12px;padding:18px;margin-bottom:12px}
+.msg h3{font-size:16.5px;margin:0 0 10px}
+.msg .copytext{background:#fff}
+footer.mini{margin-top:10px;font-size:12.5px;color:var(--mute);font-family:var(--mono);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+.toast.on{opacity:1}
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .side{position:sticky;top:56px;z-index:50;height:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-inline-end:0;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .side .lbl,.side .legend,.side .back{display:none}
+  .side a{flex:none;display:flex;gap:7px;padding:7px 12px;margin:0;border:1px solid var(--line);font-size:13.5px}
+  .side a.on{border-color:var(--ink)}
+  main{padding:16px 14px 40px}
+  .post{grid-template-columns:1fr}.post img{max-width:280px}
+  .clients{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .top{padding:0 12px;gap:10px}.envtag{display:none}.ws small{display:none}
+  .phead,section.in{padding:18px 16px;border-radius:12px}
+  .card{grid-template-columns:44px 1fr;padding:14px}
+  .card .ic{width:44px;height:44px;font-size:15px}
+  .card .go{grid-row:auto;grid-column:1/-1;justify-self:start}
+  .card p,.card .note{grid-column:1/-1}
+  .post{padding:14px}
+}
+
+.arch{margin:1em 0 1.6em;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.arch svg{display:block;width:100%;height:auto}
+.arch figcaption{font-size:13px;color:var(--mute);padding:10px 14px;border-top:1px solid var(--line);background:var(--soft)}
+.arch figcaption a{color:var(--blue)}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:1em 0 1.4em}
+.pipe div{flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;font-size:14px}
+.pipe div.rb{border-style:dashed;border-color:var(--acc);background:var(--acc-soft)}
+.pipe b{display:block;font-family:var(--mono);font-size:12px;color:var(--acc);margin-bottom:3px}
+.pipe i{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:1em 0 1.4em}
+.phases div{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;position:relative}
+.phases div.nx{border-style:dashed;background:var(--soft)}
+.phases .pn{font-family:var(--mono);font-weight:700;font-size:26px;color:var(--acc);display:block;line-height:1.1}
+.phases b{display:block;font-size:14px;margin:4px 0}
+.phases p{margin:0 0 6px;font-size:14px;color:var(--ink2)}
+.phases small{font-size:12px;color:var(--mute)}
+.cklist{list-style:none;padding-inline-start:0!important}
+.cklist li.ck{position:relative;padding:8px 40px 8px 12px;background:var(--soft);border:1px solid #ECEBE6;border-radius:8px;margin-bottom:6px;font-size:15px}
+.cklist li.ck::before{content:"";position:absolute;right:12px;top:11px;width:16px;height:16px;border:2px solid var(--ink);border-radius:4px;background:#fff}
+@media (max-width:980px){.phases{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.phases{grid-template-columns:1fr}.pipe i{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="ws" href="/review"><span class="sq">م</span>مركز المراجعات <small>/ رايا لوب</small></a>
+  <span class="sp"></span>
+  <span class="envtag">بيئة مراجعة · غير منشورة</span>
+  <a class="wa" href="https://wa.me/966553813109">ملاحظة</a>
+</header>
+<div class="band">منطقة عمل داخلية: المحتوى هنا مسودات للمراجعة، وما يُعتمد يُنقل إلى موقع رايا لوب</div>
+<div class="shell">
+<nav class="side" aria-label="مركز المراجعات">
+  <div class="lbl">قيد المراجعة</div>
+  <a href="/review"><span class="n">00</span><span>مركز المراجعات</span><span class="dot d-hub"></span></a><a href="/market"><span class="n">01</span><span>دراسة السوق</span><span class="dot d-wait"></span></a><a href="/campaign"><span class="n">02</span><span>الحملة التعريفية</span><span class="dot d-wait"></span></a><a href="/clients"><span class="n">03</span><span>العملاء المستهدفون</span><span class="dot d-wait"></span></a><a href="/freelance"><span class="n">04</span><span>فرص المستقلين</span><span class="dot d-live"></span></a><a href="/grants"><span class="n">05</span><span>تحليل المناسب وسوق المنح</span><span class="dot d-wait"></span></a><a href="/nonprofit-platform" class=on><span class="n">11</span><span>منصة مواقع ومتاجر الجمعيات</span><span class="dot d-wait"></span></a>
+  <div class="legend"><span><i class="dot d-wait"></i>بانتظار الاعتماد</span><span><i class="dot d-live"></i>منشور على الموقع</span></div>
+  <a class="back" href="/">← موقع رايا لوب الرئيسي</a>
+</nav>
+<main><div class="wrap">
+<header class="phead">
+  <div class="crumb">WORKSPACE / REVIEW / 11 · PLATFORM</div>
+  <h1>منصة واحدة لمواقع ومتاجر الجمعيات.. <span class="shine">كيف تعمل، وكيف نكبر بها؟</span></h1>
+  <p class="lead">البنية التقنية والبيئة التشغيلية بلغة بسيطة: كيف يعمل الموقع والمتجر، ومن يملك ماذا، واشتراطات المركز الوطني والبنك المركزي وهيئة الزكاة وحماية البيانات، ثم خطة 10 و20 و30 جمعية بالفريق والتكلفة والمخاطر وشروط الانتقال، وقائمة امتثال لكل متجر.</p>
+  <div class="meta"><span class="pill st">بانتظار الاعتماد</span><span class="pill">المصادر: <b>مراجعة 16 ديسمبر 2026</b></span><span class="pill">الحالة: <b>خطة فهم، لم يُبنَ شيء</b></span></div>
+</header>
+<section class="in"><div class="container"><div class="prose"><blockquote><strong>مسودة للمراجعة.</strong> الأسعار تقديرية، وأتعاب رايا لوب مقترحة وتنتظر اعتمادك. ما وُصف بأنه «غير مؤكد» يحتاج تأكيدًا مكتوبًا من الجهة المعنية قبل الإطلاق. هذه الخطة ليست استشارة قانونية.</blockquote>
+<div class="toc"><a class="tag" href="#s1">الخلاصة في خمس نقاط</a><a class="tag" href="#s2">الجزء الأول: البنية التقنية</a><a class="tag" href="#s3">الجزء الثاني: المتجر واشتراطات المركز الوطني</a><a class="tag" href="#s4">الجزء الثالث: الخطة على ثلاث مراحل</a><a class="tag" href="#s5">الجزء الرابع: قائمة امتثال كل متجر جمعية</a><a class="tag" href="#s6">الخطوات التالية المقترحة</a><a class="tag" href="#s7">المصادر</a></div><h2 id="s1">الخلاصة في خمس نقاط</h2>
+<ol>
+<li><strong>منصة واحدة تشغّل كل المواقع.</strong> كود واحد وقوالب محدودة، وكل جمعية عبارة عن إعدادات ومحتوى. أي إصلاح يصل للجميع في وقت واحد.</li>
+<li><strong>المتجر لا نبنيه من الصفر.</strong> نوصي بأن يكون متجر كل جمعية <strong>متجر جمعية خيرية على «سلة»</strong> باسم الجمعية، يظهر داخل موقعها بنفس الهوية على نطاقها (مثل <code>store.jamiya.org.sa</code>). سلة عندها مسار خاص بالجمعيات مرتبط بالمركز الوطني: توثيق بالرقم الموحد للجمعية دون سجل تجاري، ومسار دفع خاص بالجمعيات، وشهادات تبرع، ومنتجات كفالة (<a href="https://help.salla.sa/article/%D8%AA%D9%88%D8%AB%D9%8A%D9%82-%D9%85%D8%AA%D8%AC%D8%B1%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D9%8A%D8%B1%D9%8A%D8%A9/adjtpylv2c5lbeg9xkjp5ni9" target="_blank" rel="noopener">سلة</a>).</li>
+<li><strong>أهم شرط نظامي جديد:</strong> اللائحة التنفيذية لنظام جمع التبرعات (صدرت 15 مايو 2026) تحصر الجمع الإلكتروني في موقع الجهة المرخّص لها أو تطبيقها أو المنصات الوطنية، و<strong>تشترط أن يكون عنوان الموقع على النطاق السعودي</strong> (<a href="https://www.uqn.gov.sa/decisions-and-regulations/4000948" target="_blank" rel="noopener">أم القرى</a>). إذن كل جمعية لازم يكون موقعها ومتجرها على <code>.org.sa</code> أو <code>.sa</code>.</li>
+<li><strong>كل متجر يُفعَّل قناةً لجمع التبرعات لدى المركز الوطني</strong> قبل إطلاقه، عبر خدمة «تفعيل قنوات جمع التبرعات» (<a href="https://ncnp.gov.sa/ar/services/%D8%AA%D9%81%D8%B9%D9%8A%D9%84-%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA%E2%80%8B" target="_blank" rel="noopener">المركز الوطني</a>). وسلة نفسها ترفض توثيق متجر الجمعية إذا لم تكن سلة مضافة قناةً في بيانات الجمعية لدى المركز.</li>
+<li><strong>التدرج:</strong> 10 جمعيات بفريق صغير وعمليات يدوية منضبطة، ثم 20 بلوحة جمعيات ونظام دعم، ثم 30 بأتمتة كاملة. ولكل مرحلة شروط خروج واضحة لا ننتقل قبلها.</li>
+</ol>
+
+<h2 id="s2">الجزء الأول: البنية التقنية</h2>
+<h3>المخطط العام</h3>
+<figure class="arch"><svg viewBox="0 0 960 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مخطط البنية التقنية لمنصة مواقع ومتاجر الجمعيات" font-family="Readex Pro, system-ui, sans-serif" text-anchor="middle" direction="rtl">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16171B"/></marker><marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF5A1F"/></marker></defs>
+<rect width="960" height="660" fill="#fff"/>
+<rect x="370" y="14" width="220" height="44" rx="10" fill="#F6F5F1" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="480.0" y="41.0" fill="#16171B" font-size="15" font-weight="600">الزائر / المتبرع</text>
+<line x1="480" y1="58" x2="480" y2="82" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="20" y="84" width="920" height="58" rx="10" fill="#F6F5F1" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="480.0" y="109.0" fill="#16171B" font-size="15" font-weight="600">الحماية والشهادات (Cloudflare): شهادة أمان تلقائية لكل نطاق</text>
+<text x="480.0" y="129.0" fill="#6B6E76" font-size="12">الموقع: jamiya.org.sa  ·  المتجر: store.jamiya.org.sa  (نطاق سعودي باسم الجمعية)</text>
+<line x1="720" y1="142" x2="720" y2="166" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="240" y1="142" x2="240" y2="166" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="720" y="160" fill="#6B6E76" font-size="11" font-weight="600" text-anchor="start" dx="10"></text>
+<rect x="500" y="168" width="440" height="66" rx="10" fill="#16171B" stroke="#16171B" stroke-width="1.5"/>
+<text x="720.0" y="197.0" fill="#fff" font-size="15" font-weight="600">المحرك: عامل واحد يخدم كل الجمعيات</text>
+<text x="720.0" y="217.0" fill="#C9CBD1" font-size="12">يعرف الجمعية من النطاق، ويركّب صفحتها على قالبها</text>
+<line x1="720" y1="234" x2="720" y2="250" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="500" y="252" width="140" height="70" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="570.0" y="283.0" fill="#16171B" font-size="15" font-weight="600">القوالب</text>
+<text x="570.0" y="303.0" fill="#6B6E76" font-size="12">3 إلى 4 تصاميم</text>
+<rect x="650" y="252" width="140" height="70" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="720.0" y="283.0" fill="#16171B" font-size="15" font-weight="600">D1</text>
+<text x="720.0" y="303.0" fill="#6B6E76" font-size="12">المحتوى + سجل التعديلات</text>
+<rect x="800" y="252" width="140" height="70" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="870.0" y="283.0" fill="#16171B" font-size="15" font-weight="600">R2</text>
+<text x="870.0" y="303.0" fill="#6B6E76" font-size="12">التقارير والقوائم والصور</text>
+<rect x="500" y="334" width="215" height="50" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="607.5" y="364.0" fill="#16171B" font-size="13.5" font-weight="600">لوحة الجمعية: بياناتها فقط</text>
+<rect x="725" y="334" width="215" height="50" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="832.5" y="364.0" fill="#16171B" font-size="13.5" font-weight="600">لوحة رايا لوب: كل الجمعيات</text>
+<line x1="612" y1="334" x2="700" y2="322" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="832" y1="334" x2="730" y2="322" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="500" y="398" width="440" height="76" rx="10" fill="#FFE9DF" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="720.0" y="424.0" fill="#7A2A0B" font-size="15" font-weight="600">المسار السعودي (عند الاشتراط)</text>
+<text x="720.0" y="444.0" fill="#7A2A0B" font-size="12">نفس المحرك يصدّر نسخة إلى خادم سعودي (صحارى نت / بارع)</text>
+<text x="720.0" y="461.0" fill="#7A2A0B" font-size="12">وبيانات المستفيدين تبقى داخل المملكة فقط</text>
+<rect x="20" y="168" width="440" height="66" rx="10" fill="#FF5A1F" stroke="#FF5A1F" stroke-width="1.5"/>
+<text x="240.0" y="197.0" fill="#fff" font-size="15" font-weight="600">المتجر: متجر جمعية خيرية على سلة</text>
+<text x="240.0" y="217.0" fill="#FFE9DF" font-size="12">باسم الجمعية وحسابها · تبرع وكفالة وسلع</text>
+<line x1="500" y1="201" x2="462" y2="201" stroke="#FF5A1F" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#aho)"/>
+<text x="480" y="160" fill="#FF5A1F" font-size="11.5" font-weight="600">زر «المتجر» في الموقع</text>
+<line x1="240" y1="234" x2="240" y2="250" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="20" y="252" width="440" height="56" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="240.0" y="276.0" fill="#16171B" font-size="15" font-weight="600">بوابة دفع مرخّصة من البنك المركزي</text>
+<text x="240.0" y="296.0" fill="#6B6E76" font-size="12">مسار سلة للجمعيات · لا نخزّن بيانات بطاقات</text>
+<line x1="350" y1="308" x2="350" y2="330" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="130" y1="308" x2="130" y2="330" stroke="#16171B" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="240" y="332" width="220" height="64" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="350.0" y="360.0" fill="#16171B" font-size="14" font-weight="600">الحساب البنكي المعتمد</text>
+<text x="350.0" y="380.0" fill="#6B6E76" font-size="12">للجمعية مباشرة، لا يمر علينا</text>
+<rect x="20" y="332" width="210" height="64" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="125.0" y="360.0" fill="#16171B" font-size="14" font-weight="600">شهادة تبرع / فاتورة</text>
+<text x="125.0" y="380.0" fill="#6B6E76" font-size="12">+ فاتورة إلكترونية إن كانت مسجلة</text>
+<rect x="20" y="410" width="440" height="64" rx="10" fill="#F6F5F1" stroke="#16171B" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="240.0" y="438.0" fill="#16171B" font-size="14" font-weight="600">تفعيل قناة الجمع لدى المركز الوطني</text>
+<text x="240.0" y="458.0" fill="#6B6E76" font-size="12">قبل الإطلاق: المتجر قناةً، وسلة وسيطًا</text>
+<rect x="20" y="494" width="920" height="46" rx="10" fill="#fff" stroke="#DAD8D1" stroke-width="1.5"/>
+<text x="480.0" y="522.0" fill="#16171B" font-size="13.5" font-weight="600">المراقبة: فحص كل دقيقة + تنبيه تيليجرام  ·  نسخ احتياطي يومي في مكان منفصل  ·  تحقق بخطوتين</text>
+<text x="480" y="572" fill="#6B6E76" font-size="12" font-weight="600">الجهات التي تضع الشروط</text>
+<rect x="718" y="584" width="222" height="62" rx="10" fill="#F6F5F1" stroke="#DAD8D1" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="829.0" y="611.0" fill="#16171B" font-size="14" font-weight="600">المركز الوطني</text>
+<text x="829.0" y="631.0" fill="#6B6E76" font-size="12">الترخيص + قناة الجمع</text>
+<rect x="486" y="584" width="222" height="62" rx="10" fill="#F6F5F1" stroke="#DAD8D1" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="597.0" y="611.0" fill="#16171B" font-size="14" font-weight="600">هيئة الزكاة</text>
+<text x="597.0" y="631.0" fill="#6B6E76" font-size="12">الضريبة والفوترة</text>
+<rect x="254" y="584" width="222" height="62" rx="10" fill="#F6F5F1" stroke="#DAD8D1" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="365.0" y="611.0" fill="#16171B" font-size="14" font-weight="600">البنك المركزي</text>
+<text x="365.0" y="631.0" fill="#6B6E76" font-size="12">ترخيص بوابة الدفع</text>
+<rect x="22" y="584" width="222" height="62" rx="10" fill="#F6F5F1" stroke="#DAD8D1" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="133.0" y="611.0" fill="#16171B" font-size="14" font-weight="600">سدايا</text>
+<text x="133.0" y="631.0" fill="#6B6E76" font-size="12">حماية البيانات</text>
+</svg><figcaption>المخطط العام: الموقع (يمين) والمتجر (يسار) على نطاق الجمعية السعودي، والجهات التي تضع الشروط في الأسفل. <a href="/img/platform/architecture.png">تحميل المخطط PNG</a></figcaption></figure>
+<h3>الطبقات وما تفعله كل واحدة (بلغة بسيطة)</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>الطبقة</th>
+<th>ماذا تفعل</th>
+<th>الأداة المقترحة</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>الكود</strong></td>
+<td>المحرك والقوالب في مكان واحد. لا شيء خاص بجمعية معينة</td>
+<td>GitHub (مستودع خاص)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>الإعدادات</strong></td>
+<td>اسم الجمعية، والشعار، والألوان، والقالب، والنطاق، ورقم الترخيص</td>
+<td>ملف لكل جمعية في قاعدة البيانات</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>المحتوى</strong></td>
+<td>الأخبار، والبرامج، ومجلس الإدارة، ووثائق الحوكمة</td>
+<td>Cloudflare D1</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>الملفات</strong></td>
+<td>التقارير، والقوائم المالية، والصور</td>
+<td>Cloudflare R2</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>التشغيل</strong></td>
+<td>عامل واحد يستقبل الزائر، ويعرف الجمعية من النطاق، ويركّب صفحتها</td>
+<td>Cloudflare Workers</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>النطاقات والشهادات</strong></td>
+<td>كل جمعية على نطاقها <code>.org.sa</code>، والشهادة تصدر وتتجدد تلقائيًا</td>
+<td>Cloudflare for SaaS: أول 100 نطاق مجانًا، ثم 0.10 دولار للنطاق شهريًا (<a href="https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/" target="_blank" rel="noopener">Cloudflare</a>)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>المتجر</strong></td>
+<td>البيع والتبرع والكفالة، والدفع، والإيصالات</td>
+<td>متجر جمعية خيرية على سلة، باسم الجمعية وحسابها</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>لوحات التحكم</strong></td>
+<td>لوحة لرايا لوب ترى الجميع، ولوحة لكل جمعية ترى بياناتها فقط، مع سجل «من عدّل ومتى»</td>
+<td>تطبيق واحد بتسجيل دخول وتحقق بخطوتين</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>المراقبة</strong></td>
+<td>فحص كل دقيقة، وتنبيه على تيليجرام، ونسخ احتياطي يومي في مكان منفصل</td>
+<td>فحص مجدول من Cloudflare + بوت تيليجرام</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>المسار السعودي</strong></td>
+<td>للجمعية التي تشترط خادمًا داخل المملكة: نفس المحرك يصدّر نسخة من موقعها</td>
+<td>صحارى نت (مشتركة) أو بارع (VPS مُدار) كما في <a href="/nonprofit-sites">مقارنة الاستضافة</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3>البيئات الثلاث</h3>
+<div class="pipe"><div><b>01 · التطوير</b>نبني ونجرّب، ولا يراها أحد</div><i>فحص آلي ←</i><div><b>02 · المراجعة</b>روابط تجريبية على جمعيتين</div><i>اعتماد ←</i><div><b>03 · الإنتاج</b>المواقع الحقيقية</div><i>مشكلة؟ ←</i><div class="rb"><b>رجوع</b>للنسخة السابقة بضغطة</div></div>
+<p>الفحص الآلي قبل كل انتقال: روابط مكسورة، وصفحات ناقصة، وسرعة، وأن <strong>رقم الترخيص والحساب البنكي والعنوان والهاتف</strong> ظاهرة في صفحة المتجر وصفحة التبرع (شرط المادة 9 من نظام جمع التبرعات).</p>
+<h3>من يملك ماذا (مهم جدًا)</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>الشيء</th>
+<th>باسم من؟</th>
+<th>لماذا</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>النطاق <code>.org.sa</code></td>
+<td><strong>الجمعية</strong></td>
+<td>لا نمسك أصول الجمعية، والنطاق السعودي يُسجَّل باسمها</td>
+</tr>
+<tr>
+<td>متجر سلة وحساب الدفع</td>
+<td><strong>الجمعية</strong> (ورايا لوب مشرف مفوض)</td>
+<td>الأموال تذهب مباشرة لحساب الجمعية المعتمد، ولا تمر علينا</td>
+</tr>
+<tr>
+<td>الحساب البنكي</td>
+<td><strong>الجمعية</strong></td>
+<td>النظام يشترط حسابات معتمدة في بنوك مرخّصة</td>
+</tr>
+<tr>
+<td>المحرك والقوالب</td>
+<td><strong>رايا لوب</strong></td>
+<td>هذا منتجنا</td>
+</tr>
+<tr>
+<td>المحتوى والبيانات</td>
+<td><strong>الجمعية</strong>، ونحن «معالج بيانات» لها</td>
+<td>نوقّع معها اتفاقية معالجة بيانات حسب نظام حماية البيانات</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="s3">الجزء الثاني: المتجر واشتراطات المركز الوطني</h2>
+<h3>ما الذي تأكدنا منه (بمصادر)</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>الموضوع</th>
+<th>ما وجدناه</th>
+<th>المصدر</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>من يحق له الجمع</strong></td>
+<td>الجهات المرخّص لها فقط، والقائمون على الجمع والصرف سعوديون</td>
+<td><a href="https://www.uqn.gov.sa/details?p=25376" target="_blank" rel="noopener">نظام جمع التبرعات</a> (صدر أغسطس 2024، ويُعمل به بعد 180 يومًا من نشره)</td>
+</tr>
+<tr>
+<td><strong>قنوات الجمع الإلكتروني</strong></td>
+<td>موقع الجهة أو تطبيقها، والمنصات الحكومية، ومنصات الجمع المرخّصة المملوكة للقطاع غير الربحي، والصراف، والرسائل، ونقاط البيع</td>
+<td><a href="https://www.uqn.gov.sa/decisions-and-regulations/4000948" target="_blank" rel="noopener">اللائحة التنفيذية، المادة 2</a></td>
+</tr>
+<tr>
+<td><strong>النطاق السعودي</strong></td>
+<td>عنوان موقع الجهة أو تطبيقها يجب أن يكون على النطاق السعودي</td>
+<td>اللائحة التنفيذية، المادة 2/2</td>
+</tr>
+<tr>
+<td><strong>الحسابات البنكية</strong></td>
+<td>الجمع عبر حسابات معتمدة في بنوك مرخّصة في المملكة</td>
+<td>النظام م3 و5، اللائحة م1/2</td>
+</tr>
+<tr>
+<td><strong>محتوى أي دعوة للتبرع</strong></td>
+<td>رقم الترخيص، والحسابات البنكية، وعنوان المقر والهواتف، والغرض</td>
+<td>النظام م9 (المخالفة: غرامة حتى 200 ألف ريال)</td>
+</tr>
+<tr>
+<td><strong>التعاقد مع طرف آخر</strong></td>
+<td>الجمعية تحتاج موافقة الجهة المرخِّصة قبل التعاقد مع جهة أخرى <strong>للدعوة للتبرع نيابة عنها</strong></td>
+<td>اللائحة م11</td>
+</tr>
+<tr>
+<td><strong>تفعيل القناة</strong></td>
+<td>خدمة «تفعيل قنوات جمع التبرعات»: المفوض يختار نوع القناة ويسجل بيانات <strong>الوسيط</strong> والقناة ويرفق الوثائق</td>
+<td><a href="https://ncnp.gov.sa/ar/services/%D8%AA%D9%81%D8%B9%D9%8A%D9%84-%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA%E2%80%8B" target="_blank" rel="noopener">المركز الوطني</a></td>
+</tr>
+<tr>
+<td><strong>ترخيص المتجر</strong></td>
+<td>جمعيات كثيرة تعرض «ترخيص المتجر الإلكتروني» الصادر من المركز الوطني، وأصدر المركز تعميمًا بتعديل مسمى هذا الترخيص</td>
+<td><a href="https://ncnp.gov.sa/ar/circulars/%D8%AA%D8%B9%D9%85%D9%8A%D9%85-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%85%D8%B3%D9%85%D9%89-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AA%D8%A7%D8%AC%D8%B1-%D8%A7%D9%84%D8%A7%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-%D9%84%D9%84%D8%AC%D9%85%D8%B9%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener">تعميم المركز</a>، و<a href="https://www.dawakh.org.sa/new/s/555/%D8%B1%D8%AE%D8%B5%D8%A9-%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A" target="_blank" rel="noopener">مثال جمعية الدعوة بالخرج</a></td>
+</tr>
+<tr>
+<td><strong>سلة للجمعيات</strong></td>
+<td>توثيق المتجر بالرقم الموحد (يبدأ بـ 7) ومفوض مسجل لدى المركز وجواله في أبشر، ولا يحتاج سجلًا تجاريًا. ويشترط أن تكون سلة مضافة قناةً للجمع في بيانات الجمعية لدى المركز</td>
+<td><a href="https://help.salla.sa/article/%D8%AA%D9%88%D8%AB%D9%8A%D9%82-%D9%85%D8%AA%D8%AC%D8%B1%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D9%8A%D8%B1%D9%8A%D8%A9/adjtpylv2c5lbeg9xkjp5ni9" target="_blank" rel="noopener">سلة</a></td>
+</tr>
+<tr>
+<td><strong>الضريبة</strong></td>
+<td>التبرع بلا مقابل ليس نشاطًا خاضعًا. البيع المنتظم نشاط اقتصادي، والتسجيل <strong>إلزامي</strong> إذا تجاوزت المبيعات الخاضعة 375,000 ريال خلال 12 شهرًا، واختياري فوق 187,500. والجمعية غير المسجلة يمكنها استرداد الضريبة التي دفعتها بصفة «مؤهل للاسترداد» (حد أدنى 5,000 ريال للمطالبة)</td>
+<td><a href="https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-for-VAT-Refund-for-the-Non-Profit-Sector.pdf" target="_blank" rel="noopener">دليل هيئة الزكاة للقطاع غير الربحي، مايو 2026</a></td>
+</tr>
+<tr>
+<td><strong>التجارة الإلكترونية</strong></td>
+<td>الإفصاح عن الاسم والعنوان والتواصل والتراخيص، والسعر شاملًا الضريبة والتوصيل، وفاتورة قابلة للحفظ، وإلغاء خلال 7 أيام للسلع مع استثناءات، وإلغاء إذا تأخر التسليم أكثر من 15 يومًا، ووسيلة شكاوى بالعربي. العقوبة حتى مليون ريال أو حجب المتجر</td>
+<td><a href="https://misa.gov.sa/app/uploads/2024/01/E-COMMERCE-LAW.pdf" target="_blank" rel="noopener">نظام التجارة الإلكترونية</a>، <a href="https://help.salla.sa/article/%D8%A7%D9%84%D8%A7%D9%84%D8%AA%D8%B2%D8%A7%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%81%D8%B1%D9%88%D8%B6%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AA%D8%A7%D8%AC%D8%B1-%D9%88%D9%85%D9%85%D8%A7%D8%B1%D8%B3-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9/g0cbvwqncrfmptexs580y6f7.md" target="_blank" rel="noopener">ملخص سلة</a></td>
+</tr>
+<tr>
+<td><strong>بوابات الدفع</strong></td>
+<td>الدفع عبر شركة مدفوعات مرخّصة من البنك المركزي (ساما) أو بنك. القائمة المنشورة تضم مثلًا Tap وGeidea. ولا نخزّن بيانات بطاقات أبدًا</td>
+<td><a href="https://sama.gov.sa:443/en-US/LicenseEntities/Pages/Licensed_Payment_Service_Providers_companies.aspx" target="_blank" rel="noopener">قائمة ساما</a></td>
+</tr>
+<tr>
+<td><strong>حماية البيانات</strong></td>
+<td>سياسة خصوصية قبل الجمع، وموافقة مستقلة لكل غرض، وإبلاغ سدايا خلال 72 ساعة عند التسرب، وسجل معالجة يُحفظ 5 سنوات بعد انتهاء المعالجة، وشروط لنقل البيانات خارج المملكة</td>
+<td><a href="https://mecanik.dev/ar/posts/saudi-pdpl-compliance/" target="_blank" rel="noopener">ملخص النظام، ديسمبر 2026</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3>ما هو غير مؤكد (ويحتاج تأكيدًا قبل الإطلاق)</h3>
+<ol>
+<li><strong>نص تعميم المركز عن مسمى ترخيص المتاجر:</strong> الصفحة موجودة، لكن التفاصيل في ملف لم نستطع قراءته من بيئتنا. <strong>الإجراء:</strong> تحميله من حساب الجمعية في بوابة المركز وقراءته قبل أول متجر.</li>
+<li><strong>هل البيع (عسل، منتجات أسر منتجة، مطبوعات) يحتاج موافقة إضافية</strong> غير تفعيل القناة، أو يقتصر المتجر على منتجات التبرع والكفالة؟ لم نجد نصًا صريحًا. <strong>الإجراء:</strong> سؤال المركز الوطني كتابيًا عبر العناية بالعملاء.</li>
+<li><strong>هل تنطبق المادة 11 (التعاقد مع طرف آخر) على رايا لوب؟</strong> نحن مزوّد تقني ولا ندعو للتبرع نيابة عن الجمعية، فالأرجح أنها لا تنطبق. لكن لو شملت خدماتنا حملات تسويق للتبرع باسم الجمعية فقد تحتاج موافقة. <strong>الإجراء:</strong> عقدنا ينص على أننا مزوّد تقني فقط، وأن الجمعية هي من تطلق الحملات باسمها.</li>
+<li><strong>هل نطاق متجر سلة الفرعي يكفي لشرط «النطاق السعودي»؟</strong> ربط <code>store.الجمعية.org.sa</code> بمتجر سلة يحقق الشرط ظاهريًا، والأفضل أن نؤكده مع المركز ومع سلة.</li>
+<li><strong>نظام التجارة الإلكترونية على الجمعيات:</strong> النظام موجّه لممارسي التجارة، وانطباقه على جمعية تبيع غير محسوم. <strong>الإجراء:</strong> نلتزم به كاملًا في كل متجر، فهو لا يضر.</li>
+<li><strong>رسوم الدفع في سلة للجمعيات وأي باقة تلزم:</strong> سلة لا تنشر نسب رسوم الدفع، وتظهر داخل لوحة التاجر. <strong>الإجراء:</strong> نأخذ عرضًا مكتوبًا قبل أول متجر.</li>
+<li><strong>الفوترة الإلكترونية:</strong> تنطبق على الجمعية المسجلة في ضريبة القيمة المضافة. هل تصدر سلة فاتورة إلكترونية متوافقة مع المرحلة الثانية (الربط) للجمعيات؟ <strong>الإجراء:</strong> يُؤكد مع سلة.</li>
+</ol>
+<h3>القرار: نبني المتجر داخل المحرك أم نستخدم سلة/زد؟</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>المعيار</th>
+<th><strong>متجر سلة للجمعيات</strong> ★ نوصي به</th>
+<th><strong>زد</strong></th>
+<th><strong>نبنيه داخل محركنا</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الارتباط بالمركز الوطني</td>
+<td><strong>مسار جاهز:</strong> توثيق بالرقم الموحد ومسار دفع للجمعيات</td>
+<td>لم نجد مسارًا خاصًا بالجمعيات (يُؤكد)</td>
+<td>نتولى نحن كل الربط والتوثيق</td>
+</tr>
+<tr>
+<td>الدفع والإيصالات</td>
+<td>جاهز: بوابات مرخّصة، وشهادات تبرع، وكفالات، وتبرع سريع</td>
+<td>جاهز للتجار (زد باي)</td>
+<td>نربط بوابة لكل جمعية ونبني الإيصالات والاسترجاع والتسويات</td>
+</tr>
+<tr>
+<td>أمان البطاقات</td>
+<td>على سلة والبوابة</td>
+<td>على زد والبوابة</td>
+<td>مسؤوليتنا الكاملة</td>
+</tr>
+<tr>
+<td>التكلفة على الجمعية</td>
+<td>بلس 99 شهريًا أو 990 سنويًا، برو 299 شهريًا أو 2,990 سنويًا (<a href="https://aismartprompts.com/articles/salla-fees-plans-monthly-annual?lang=ar" target="_blank" rel="noopener">ديسمبر 2026</a>) + رسوم الدفع</td>
+<td>99 و299 شهريًا (<a href="https://zid.sa/en/pricing" target="_blank" rel="noopener">زد</a>) + رسوم الدفع</td>
+<td>لا اشتراك، لكن رسوم البوابة + تطوير وصيانة علينا</td>
+</tr>
+<tr>
+<td>وقت التجهيز</td>
+<td>3 إلى 5 أيام عمل</td>
+<td>3 إلى 5 أيام</td>
+<td>2 إلى 3 أشهر للبناء الأول</td>
+</tr>
+<tr>
+<td>التحكم في التصميم</td>
+<td>متوسط (قالب سلة بهوية الجمعية)</td>
+<td>متوسط</td>
+<td>كامل</td>
+</tr>
+<tr>
+<td>المخاطرة النظامية علينا</td>
+<td>منخفضة</td>
+<td>منخفضة</td>
+<td><strong>عالية</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>التوصية:</strong> متجر سلة للجمعيات لكل جمعية، على نطاقها الفرعي، وبهويتها، ومربوط من موقعها. ونرجع لفكرة البناء الداخلي فقط بعد 30 جمعية <strong>إذا</strong> ظهر أن رسوم سلة أو قيودها صارت عائقًا، وبعد استشارة نظامية.</p>
+<p><strong>تكلفة المتجر على الجمعية في السنة الأولى (تقديرية):</strong> اشتراك سلة بلس 990 ريالًا سنويًا (أو برو 2,990 إن احتاجت أدوات تسويق متقدمة)، ونطاق <code>.org.sa</code> سنوي، ورسوم دفع لكل عملية تُؤكد من سلة.</p>
+<p><strong>أتعاب رايا لوب المقترحة للمتجر (تنتظر اعتمادك):</strong> تأسيس المتجر وربطه بالموقع وتفعيل القناة ومراجعة الامتثال <strong>2,500 ريال</strong> مرة واحدة، وإدارة المتجر الشهرية (إضافة منتجات وحملات وتقرير) <strong>400 ريال</strong> شهريًا ضمن عقد الصيانة أو مستقلة.</p>
+
+<h2 id="s4">الجزء الثالث: الخطة على ثلاث مراحل</h2>
+<h3>نظرة عامة</h3>
+<div class="phases">
+<div><span class="pn">10</span><b>المرحلة 1 · الأشهر 1–6</b><p>المحرك + 3 قوالب + متاجر سلة + مراقبة</p><small>فريق 3 جزئي · أدوات ≈ 40–60 ريالًا/شهر</small></div>
+<div><span class="pn">20</span><b>المرحلة 2 · الأشهر 6–12</b><p>لوحة الجمعية + نظام دعم + تنبيهات تجديد + مسار سعودي آلي</p><small>فريق 4–5 · أدوات ≈ 100–250</small></div>
+<div><span class="pn">30</span><b>المرحلة 3 · السنة الثانية</b><p>إنشاء آلي + تقارير شهرية + لوحة امتثال + مراجعة أمنية</p><small>فريق 5–6 · أدوات ≈ 300–600</small></div>
+<div class="nx"><span class="pn">50+</span><b>بعدها</b><p>نفس المنصة، بلا إعادة بناء</p></div>
+</div>
+<h3>المرحلة 1: أول 10 جمعيات (تقريبًا الأشهر 1 إلى 6)</h3>
+<p><strong>ما يُبنى</strong>
+- المحرك الموحد و<strong>3 قوالب</strong> (رسمي، دافئ، حديث).
+- صفحات الإفصاح والحوكمة الجاهزة، وصفحة المتجر والتبرع بالبيانات الإلزامية (الترخيص، الحساب البنكي، العنوان، الهاتف، الغرض).
+- ربط نطاقات <code>.org.sa</code> مع الشهادات التلقائية.
+- لوحة رايا لوب الداخلية (قائمة الجمعيات، الحالة، تواريخ التجديد).
+- المراقبة وتنبيه تيليجرام والنسخ الاحتياطي اليومي.
+- متجر سلة لكل جمعية بهويتها على نطاقها الفرعي.</p>
+<p><strong>الفريق والأدوار</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>الدور</th>
+<th>الحجم</th>
+<th>من</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>مدير الحساب والعلاقة مع الجمعيات والمبيعات</td>
+<td>جزئي</td>
+<td>أنت / ماهر</td>
+</tr>
+<tr>
+<td>مسؤول تقني (المحرك، النشر، المراقبة)</td>
+<td>جزئي</td>
+<td>مستقل تقني أو Claude مع مراجعة بشرية</td>
+</tr>
+<tr>
+<td>منسق محتوى ومتاجر (استلام المحتوى، إدخال المنتجات، قائمة الامتثال)</td>
+<td>جزئي</td>
+<td>مستقل</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>عمليات التشغيل</strong>
+- <strong>قائمة تسليم ثابتة لكل جمعية</strong> (انظر الجزء الرابع): لا يُطلق موقع أو متجر قبل اكتمالها.
+- كل تعديل يمر برابط مراجعة ثم اعتماد ثم نشر.
+- طلبات التعديل في جدول واحد مرقم (ولو بسيط)، لا عبر محادثات واتساب متفرقة.
+- اجتماع أسبوعي 30 دقيقة لمراجعة الطلبات والتنبيهات.</p>
+<p><strong>التكلفة الشهرية لرايا لوب (تقديرية)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>البند</th>
+<th>ريال/شهر</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloudflare Workers المدفوع (D1 وR2 ضمن الحد المجاني غالبًا)</td>
+<td>≈ 19</td>
+</tr>
+<tr>
+<td>النطاقات المخصصة (10 ضمن أول 100 المجانية)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>النسخ الاحتياطي في مخزن منفصل + بريد آلي</td>
+<td>≈ 20 إلى 40</td>
+</tr>
+<tr>
+<td>GitHub ومراقبة وتيليجرام</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>مجموع الأدوات</strong></td>
+<td><strong>≈ 40 إلى 60</strong></td>
+</tr>
+<tr>
+<td>الفريق الجزئي (تقديري، حسب الاتفاق مع المستقلين)</td>
+<td>≈ 4,000 إلى 7,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>الاستضافة السعودية واشتراك سلة والنطاق تدفعها الجمعية مباشرة.</p>
+<p><strong>الإيراد المتوقع للمقارنة (من الباقات المقترحة):</strong> 10 جمعيات × باقة إفصاح 6,500 + تأسيس متجر 2,500 = <strong>90,000 ريال تأسيس</strong>، و10 عقود صيانة بين 350 و750 + إدارة متجر 400 = <strong>7,500 إلى 11,500 ريال شهريًا</strong>.</p>
+<p><strong>المخاطر</strong>
+- <strong>رفض أو تأخر تفعيل القناة لدى المركز</strong> ← نبدأ التفعيل من أول يوم في العقد، لا عند الإطلاق.
+- <strong>اعتماد على شخص تقني واحد</strong> ← توثيق كل خطوة في دليل تشغيل من اليوم الأول.
+- <strong>الجمعية تتأخر في تسليم المحتوى</strong> ← العقد يحدد مدة التسليم، والموقع يُطلق بالمحتوى الأساسي أولًا.
+- <strong>تخصيصات خارج القالب</strong> ← نرفضها أو تُسعّر إضافة، حتى لا يتفرع الكود.</p>
+<p><strong>شروط الانتقال للمرحلة 2</strong>
+- 10 مواقع و10 متاجر تعمل، وكلها اجتازت قائمة الامتثال.
+- 60 يومًا متتالية بلا توقف حرج.
+- إطلاق الجمعية الجديدة في 10 أيام عمل أو أقل.
+- 70% على الأقل من الجمعيات على عقد صيانة.
+- اختبار استرجاع نسخة احتياطية واحد ناجح.</p>
+<h3>المرحلة 2: من 11 إلى 20 جمعية (تقريبًا الأشهر 6 إلى 12)</h3>
+<p><strong>ما يُبنى</strong>
+- <strong>لوحة الجمعية:</strong> موظف الجمعية يحدّث الأخبار والوثائق والأرقام بنفسه، ولا يستطيع كسر التصميم، مع سجل التعديلات.
+- <strong>نظام طلبات الدعم:</strong> رقم لكل طلب، ومدة رد محددة (يوم أو يومان حسب العقد)، وتقرير شهري.
+- <strong>تنبيهات التجديد:</strong> النطاق، والاستضافة السعودية، واشتراك سلة، والعقود، وترخيص الجمع، قبل انتهائها بشهر.
+- <strong>قالب رابع</strong> واختيار الألوان من لوحة.
+- <strong>المسار السعودي آليًا:</strong> تصدير نسخة الموقع ورفعها على المزوّد السعودي بخطوة واحدة.</p>
+<p><strong>الفريق:</strong> يُضاف <strong>مسؤول دعم</strong> بدوام كامل أو جزئي موسّع، ويصبح المسؤول التقني بدوام أكبر. المجموع 4 إلى 5 أشخاص (بعضهم جزئي).</p>
+<p><strong>العمليات:</strong> مدة رد ملتزم بها لكل طلب، ومراجعة امتثال ربع سنوية لكل متجر (صلاحية الترخيص، البيانات الإلزامية، السياسات)، وتقرير شهري مختصر لكل جمعية.</p>
+<p><strong>التكلفة الشهرية لرايا لوب (تقديرية):</strong> أدوات ≈ 100 إلى 250 ريالًا (زيادة استهلاك Workers وD1 وأداة الدعم إن كانت مدفوعة)، وفريق ≈ 9,000 إلى 14,000 ريال.</p>
+<p><strong>المخاطر:</strong> تراكم طلبات الدعم ← نظام الطلبات ومدد الرد. تعديل موظفي الجمعيات بأخطاء ← صلاحيات محدودة وسجل رجوع. تغير اشتراطات المركز أو سلة ← مراجعة ربع سنوية لصفحات المركز وتعاميمه.</p>
+<p><strong>شروط الانتقال للمرحلة 3</strong>
+- 20 جمعية، و95% من الطلبات تُغلق في مدتها.
+- إطلاق الجمعية الجديدة في 5 أيام عمل.
+- 80% من الجمعيات تحدّث محتواها بنفسها.
+- الإيراد الشهري المتكرر يغطي تكلفة الفريق بالكامل.</p>
+<h3>المرحلة 3: من 21 إلى 30 جمعية (تقريبًا السنة الثانية)</h3>
+<p><strong>ما يُبنى</strong>
+- <strong>إنشاء موقع جديد آليًا:</strong> نموذج واحد يُعبأ (الاسم، الشعار، الألوان، القالب، النطاق) فيُنشأ الموقع على بيئة المراجعة خلال دقائق.
+- <strong>تقارير شهرية تلقائية لكل جمعية:</strong> الزيارات، وحالة الإفصاح، ومبيعات المتجر وتبرعاته (من سلة)، والتنبيهات.
+- <strong>لوحة امتثال</strong> تجمع حالة كل متجر: الترخيص، والقناة، والسياسات، وآخر مراجعة.
+- <strong>مراجعة أمنية خارجية</strong> للمحرك ولوحات التحكم.
+- تقييم: هل نستمر مع سلة أم نبني دفعًا داخليًا؟ (قرار مبني على الأرقام).</p>
+<p><strong>الفريق:</strong> 5 إلى 6: مدير حسابات، ومسؤولان تقنيان (حتى لا يتوقف كل شيء على شخص واحد)، ومسؤول دعم، ومنسق محتوى ومتاجر، ومراجع امتثال جزئي.</p>
+<p><strong>التكلفة الشهرية لرايا لوب (تقديرية):</strong> أدوات ≈ 300 إلى 600 ريال (منها خطة Cloudflare أعلى للحماية إن احتجنا)، وفريق ≈ 15,000 إلى 22,000 ريال.</p>
+<p><strong>المخاطر:</strong> نمو أسرع من الفريق ← لا نوقّع أكثر من 4 جمعيات جديدة شهريًا. اختراق أو تسريب ← المراجعة الأمنية، والتحقق بخطوتين، وخطة إبلاغ خلال 72 ساعة. اعتماد كامل على مزوّد واحد ← تصدير دوري للمحتوى بصيغة مفتوحة.</p>
+<p><strong>شروط الانتقال لما بعد 30 (حتى 50+)</strong>
+- إنشاء الموقع آليًا في يوم واحد.
+- شخصان تقنيان قادران على تشغيل كل شيء.
+- مراجعة أمنية خارجية بلا ملاحظات حرجة مفتوحة.
+- تقارير شهرية تلقائية لكل جمعية.</p>
+<h3>ملخص المراحل</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>المرحلة 1 (10)</th>
+<th>المرحلة 2 (20)</th>
+<th>المرحلة 3 (30)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>أهم ما يُبنى</td>
+<td>المحرك، 3 قوالب، متاجر سلة، مراقبة</td>
+<td>لوحة الجمعية، نظام دعم، تنبيهات تجديد، مسار سعودي آلي</td>
+<td>إنشاء آلي، تقارير شهرية، لوحة امتثال، مراجعة أمنية</td>
+</tr>
+<tr>
+<td>الفريق</td>
+<td>3 جزئي</td>
+<td>4–5</td>
+<td>5–6</td>
+</tr>
+<tr>
+<td>أدوات شهريًا</td>
+<td>≈ 40–60 ريالًا</td>
+<td>≈ 100–250</td>
+<td>≈ 300–600</td>
+</tr>
+<tr>
+<td>فريق شهريًا (تقديري)</td>
+<td>≈ 4–7 آلاف</td>
+<td>≈ 9–14 ألفًا</td>
+<td>≈ 15–22 ألفًا</td>
+</tr>
+<tr>
+<td>مدة إطلاق جمعية</td>
+<td>≤ 10 أيام عمل</td>
+<td>≤ 5 أيام</td>
+<td>يوم واحد</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="s5">الجزء الرابع: قائمة امتثال كل متجر جمعية</h2>
+<p>تُعبأ لكل جمعية قبل الإطلاق، وتُراجع كل ثلاثة أشهر. لا يُطلق متجر وفيه بند ناقص من القسم (أ).</p>
+<h3>(أ) المركز الوطني ونظام جمع التبرعات (إلزامي)</h3>
+<ul class="cklist">
+<li class="ck">الجمعية مسجلة لدى المركز الوطني وترخيصها ساري (الرقم الموحد يبدأ بـ 7).</li>
+<li class="ck">ترخيص جمع التبرعات ساري، ونسخة منه محفوظة مع تاريخ انتهائه.</li>
+<li class="ck"><strong>تفعيل قناة الجمع</strong> (المتجر، وسلة بصفتها الوسيط) لدى المركز عبر خدمة «تفعيل قنوات جمع التبرعات»، وصورة من الموافقة.</li>
+<li class="ck">قراءة تعميم المركز بشأن مسمى ترخيص المتاجر الإلكترونية والالتزام به، وعرض الترخيص في صفحة «ترخيص المتجر».</li>
+<li class="ck">الموقع والمتجر على <strong>نطاق سعودي</strong> (<code>.org.sa</code> أو <code>.sa</code>) مسجل باسم الجمعية.</li>
+<li class="ck">كل صفحة تبرع وكل حملة تعرض: رقم الترخيص، والحساب البنكي المعتمد، وعنوان المقر، والهاتف، والغرض.</li>
+<li class="ck">الأموال تُودع مباشرة في الحساب البنكي المعتمد للجمعية، ولا تمر بحساب رايا لوب.</li>
+<li class="ck">لا تبرعات من خارج المملكة دون موافقة المركز (تعطيل البطاقات الأجنبية إن لم توجد موافقة، يُؤكد مع سلة).</li>
+<li class="ck">الحملات المحددة بمبلغ أو مدة: طلب الحملة يُقدم قبل بدئها، والتقرير المالي وكشف الحساب خلال 15 يومًا من نهايتها.</li>
+<li class="ck">عقد رايا لوب ينص على أننا مزوّد تقني فقط، والجمعية هي من تدعو للتبرع باسمها (المادة 11).</li>
+<li class="ck">تأكيد كتابي من المركز إن كان المتجر سيبيع سلعًا غير منتجات التبرع والكفالة.</li>
+</ul>
+<h3>(ب) الدفع (البنك المركزي)</h3>
+<ul class="cklist">
+<li class="ck">بوابة الدفع مرخّصة من ساما أو من خلال بنك (مسار سلة للجمعيات أو بوابة مرخّصة يُتحقق منها في <a href="https://sama.gov.sa:443/en-US/LicenseEntities/Pages/Licensed_Payment_Service_Providers_companies.aspx" target="_blank" rel="noopener">قائمة ساما</a>).</li>
+<li class="ck">حساب البوابة باسم الجمعية، وليس باسم رايا لوب.</li>
+<li class="ck">لا نخزّن أي بيانات بطاقات في موقعنا.</li>
+<li class="ck">مدى وApple Pay مفعّلة، ورسوم الدفع مكتوبة في عرض سلة.</li>
+</ul>
+<h3>(ج) الضريبة والفوترة (هيئة الزكاة)</h3>
+<ul class="cklist">
+<li class="ck">تحديد هل الجمعية مسجلة في ضريبة القيمة المضافة أم لا.</li>
+<li class="ck">فصل <strong>منتجات التبرع والكفالة</strong> (بلا مقابل) عن <strong>المبيعات</strong> (سلع أو خدمات بمقابل) في المتجر.</li>
+<li class="ck">متابعة المبيعات الخاضعة: التسجيل إلزامي فوق 375,000 ريال خلال 12 شهرًا.</li>
+<li class="ck">إن كانت مسجلة: إظهار الرقم الضريبي، والأسعار شاملة الضريبة، وفاتورة إلكترونية متوافقة مع «فاتورة» (يُؤكد مع سلة).</li>
+<li class="ck">إن لم تكن مسجلة: إصدار شهادة تبرع أو إيصال، ودراسة التسجيل كـ«مؤهل للاسترداد».</li>
+</ul>
+<h3>(د) التجارة الإلكترونية وحماية المستهلك</h3>
+<ul class="cklist">
+<li class="ck">صفحة «من نحن» فيها الاسم الرسمي والعنوان والهاتف والبريد والتراخيص.</li>
+<li class="ck">لكل منتج: وصف واضح، وسعر نهائي شامل الضريبة والتوصيل.</li>
+<li class="ck">سياسة الاستبدال والإلغاء (7 أيام للسلع مع الاستثناءات)، وسياسة خاصة بالتبرعات (التبرع لا يُسترد إلا لخطأ).</li>
+<li class="ck">مدة تسليم معلنة، وحق الإلغاء إذا تجاوز التأخير 15 يومًا.</li>
+<li class="ck">وسيلة شكاوى بالعربي ومدة رد معلنة.</li>
+</ul>
+<h3>(هـ) حماية البيانات الشخصية (سدايا)</h3>
+<ul class="cklist">
+<li class="ck">سياسة خصوصية منشورة قبل أي جمع بيانات.</li>
+<li class="ck">موافقة مستقلة للتسويق (رسائل واتساب أو بريد)، ووسيلة إيقاف سهلة.</li>
+<li class="ck">اتفاقية معالجة بيانات بين الجمعية (المتحكم) ورايا لوب (المعالج).</li>
+<li class="ck">بيانات المستفيدين (لا المتبرعين فقط) على خادم سعودي إن اشترطت الجمعية ذلك.</li>
+<li class="ck">خطة إبلاغ عن التسرب خلال 72 ساعة: من يبلّغ ومتى.</li>
+<li class="ck">سجل أنشطة المعالجة محفوظ.</li>
+</ul>
+<h3>(و) التشغيل</h3>
+<ul class="cklist">
+<li class="ck">اسم المفوض في سلة والمركز مسجل، وجواله في أبشر.</li>
+<li class="ck">صلاحيات رايا لوب في المتجر «مشرف» وليست «مالك».</li>
+<li class="ck">مراجعة على رابط المراجعة واعتماد مكتوب من الجمعية قبل الإطلاق.</li>
+<li class="ck">تاريخ تجديد النطاق وسلة والترخيص مسجل في لوحة رايا لوب.</li>
+</ul>
+
+<h2 id="s6">الخطوات التالية المقترحة</h2>
+<ol>
+<li>اعتماد الفكرة العامة (منصة واحدة + متاجر سلة).</li>
+<li>أسئلة مكتوبة للمركز الوطني (البيع، والمادة 11، ونص التعميم) ولسلة (الرسوم، الباقة، الفوترة، النطاق).</li>
+<li><strong>جمعية تجريبية واحدة</strong> نطلق لها موقعًا ومتجرًا كاملين، ونقيس كل خطوة في قائمة التسليم.</li>
+<li>بعدها نبدأ المرحلة 1.</li>
+</ol>
+<h2 id="s7">المصادر</h2>
+<ul>
+<li>نظام جمع التبرعات (أم القرى): <a href="https://www.uqn.gov.sa/details?p=25376" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>اللائحة التنفيذية لنظام جمع التبرعات (أم القرى، 15 مايو 2026): <a href="https://www.uqn.gov.sa/decisions-and-regulations/4000948" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>خبر اللائحة (جهات): <a href="https://jehat.net/?act=artc&amp;id=136453" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>المركز الوطني، تفعيل قنوات جمع التبرعات: <a href="https://ncnp.gov.sa/ar/services/%D8%AA%D9%81%D8%B9%D9%8A%D9%84-%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA%E2%80%8B" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>المركز الوطني، تعميم تعديل مسمى ترخيص المتاجر الإلكترونية: <a href="https://ncnp.gov.sa/ar/circulars/%D8%AA%D8%B9%D9%85%D9%8A%D9%85-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%85%D8%B3%D9%85%D9%89-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AA%D8%A7%D8%AC%D8%B1-%D8%A7%D9%84%D8%A7%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9-%D9%84%D9%84%D8%AC%D9%85%D8%B9%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>المركز الوطني، المنصة الوطنية للتبرعات «تبرع»: <a href="https://ncnp.gov.sa/ar/pages/%D8%A7%D9%84%D9%85%D9%86%D8%B5%D8%A9-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A%D8%A9-%D9%84%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA-%D8%AA%D8%A8%D8%B1%D8%B9" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>المركز الوطني، خدمات المتاجر الإلكترونية للجمعيات (طرف ثالث): <a href="https://ncnp.gov.sa/ar/products/%D9%85%D8%AA%D8%AC%D8%B1-%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A-%D9%84%D9%84%D8%AC%D9%85%D8%B9%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>مثال «ترخيص المتجر الإلكتروني» لجمعية: <a href="https://www.dawakh.org.sa/new/s/555/%D8%B1%D8%AE%D8%B5%D8%A9-%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>سلة، توثيق متجر الجمعية الخيرية: <a href="https://help.salla.sa/article/%D8%AA%D9%88%D8%AB%D9%8A%D9%82-%D9%85%D8%AA%D8%AC%D8%B1%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D9%8A%D8%A9-%D8%A7%D9%84%D8%AE%D9%8A%D8%B1%D9%8A%D8%A9/adjtpylv2c5lbeg9xkjp5ni9" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>سلة، متاجر الجمعيات الخيرية: <a href="https://help.salla.sa/topics/%D9%85%D8%AA%D8%A7%D8%AC%D8%B1-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D9%8A%D8%B1%D9%8A%D8%A9/z3vclhqmj4h6map8rq62fj6s" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>سلة، التزامات ممارس التجارة الإلكترونية: <a href="https://help.salla.sa/article/%D8%A7%D9%84%D8%A7%D9%84%D8%AA%D8%B2%D8%A7%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%81%D8%B1%D9%88%D8%B6%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AA%D8%A7%D8%AC%D8%B1-%D9%88%D9%85%D9%85%D8%A7%D8%B1%D8%B3-%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9/g0cbvwqncrfmptexs580y6f7.md" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>أسعار باقات سلة (ديسمبر 2026): <a href="https://aismartprompts.com/articles/salla-fees-plans-monthly-annual?lang=ar" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>أسعار زد: <a href="https://zid.sa/en/pricing" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>نظام التجارة الإلكترونية: <a href="https://misa.gov.sa/app/uploads/2024/01/E-COMMERCE-LAW.pdf" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>هيئة الزكاة، دليل استرداد الضريبة للقطاع غير الربحي (مايو 2026): <a href="https://zatca.gov.sa/en/HelpCenter/guidelines/Documents/Guideline-for-VAT-Refund-for-the-Non-Profit-Sector.pdf" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>البنك المركزي السعودي، شركات المدفوعات المرخّصة: <a href="https://sama.gov.sa:443/en-US/LicenseEntities/Pages/Licensed_Payment_Service_Providers_companies.aspx" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>ملخص نظام حماية البيانات الشخصية (ديسمبر 2026): <a href="https://mecanik.dev/ar/posts/saudi-pdpl-compliance/" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+<li>Cloudflare for SaaS، الخطط والنطاقات: <a href="https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/" target="_blank" rel="noopener" dir="ltr">المصدر</a></li>
+</ul>
+</div></div></section>
+<footer class="mini"><span>مركز المراجعات · رايا لوب · غير مفهرسة في محركات البحث</span><span>v1 · 16.12.2026</span></footer>
+</div></main>
+</div>
+
+<div class="toast" id="toast">تم النسخ</div>
+<script>
+function toast(t){var e=document.getElementById('toast');e.textContent=t||'تم النسخ';e.classList.add('on');setTimeout(function(){e.classList.remove('on')},1600)}
+function copyText(t){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){toast()},function(){fb(t)})}else fb(t)}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast()}catch(e){toast('تعذّر النسخ')}a.remove()}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;var el=document.getElementById(b.getAttribute('data-copy'));if(el)copyText(el.innerText)});
+var on=document.querySelector('.side a.on');if(on&&on.scrollIntoView&&innerWidth<980)on.scrollIntoView({inline:'center',block:'nearest'});
+</script>
+
+</body>
+</html>
