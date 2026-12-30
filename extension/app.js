@@ -118,7 +118,8 @@ function mphOpen(){if(!MPH)return;const v=MPH;MPH=null;S.mphAt=v.at;
   save();render();const miss=phStats().miss.length;
   toast(`اعتُمد ${n} رقم تلقائيًا`+(miss?` · ينقص ${miss}`:' · اكتملت الجوالات'));
   if(rest.length){const useful=rest.filter(x=>!T.some(t=>phoneOf(t)===x.ph));if(useful.length&&miss)phPreview(useful,'لم تتطابق تلقائيًا')}}
-if(EXT){chrome.storage.local.get(['mpull','mphones','mday:'+today()]).then(o=>{onMpull(o.mpull);onMphones(o.mphones);onMday(o['mday:'+today()])});chrome.storage.onChanged.addListener((ch,a)=>{if(a!=='local')return;if(ch.mpull)onMpull(ch.mpull.newValue);if(ch.mphones)onMphones(ch.mphones.newValue);for(const k in ch)if(k.startsWith('mday:'))onMday(ch[k].newValue)})}
+/* يُؤجَّل حتى يكتمل تعريف today والدوال أسفل الملف؛ التنفيذ المباشر كان يوقف صفحة الإضافة كلها */
+if(EXT)setTimeout(()=>{chrome.storage.local.get(['mpull','mphones','mday:'+today()]).then(o=>{onMpull(o.mpull);onMphones(o.mphones);onMday(o['mday:'+today()])});chrome.storage.onChanged.addListener((ch,a)=>{if(a!=='local')return;if(ch.mpull)onMpull(ch.mpull.newValue);if(ch.mphones)onMphones(ch.mphones.newValue);for(const k in ch)if(k.startsWith('mday:'))onMday(ch[k].newValue)})},0);
 /* ---- حصص اليوم من مدرستي (متابعة تحضير الحصص) ---- */
 const KLD={sync:['ok','متزامنة'],async:['','غير متزامنة · لا تحتاج رصد'],unprep:['late','لم تُحضَّر في مدرستي']};
 function dayOf_(date){return (S.mday||{})[date]||null}
